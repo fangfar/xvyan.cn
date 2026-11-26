@@ -9,6 +9,7 @@ from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+REVIEW_PAGES = ('analog/index.html', 'circuit/index.html', 'complex-math/index.html')
 spec = importlib.util.spec_from_file_location("site_builder", ROOT / "build.py")
 site = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(site)
@@ -63,7 +64,7 @@ class SiteTests(unittest.TestCase):
                         self.assertIn(unquote(url.fragment), target_doc.ids)
 
     def test_page_structure_and_no_external_runtime_dependencies(self):
-        self.assertEqual(len(self.pages), 7)
+        self.assertEqual(len(self.pages), 8)
         for path, doc in self.pages.items():
             with self.subTest(page=str(path)):
                 self.assertEqual(sum(tag == "h1" for tag, _ in doc.tags), 1)
@@ -78,7 +79,7 @@ class SiteTests(unittest.TestCase):
                     self.assertTrue((site.OUT / "analog/images/mos.webp").is_file())
                     self.assertTrue((site.OUT / "analog/images/37.webp").is_file())
                     continue
-                if path == site.OUT / "circuit/index.html":
+                if path.relative_to(site.OUT).as_posix() in REVIEW_PAGES[1:]:
                     self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["questions.js", "../analog/app.js"])
                     self.assertTrue(all("defer" in s for s in scripts))
                     continue
@@ -101,7 +102,7 @@ class SiteTests(unittest.TestCase):
         home = self.pages[site.OUT / "index.html"]
         self.assertFalse(any(tag == "img" for tag, _ in home.tags))
         for path, doc in self.pages.items():
-            if path in (site.OUT / "analog/index.html", site.OUT / "circuit/index.html"):
+            if path.relative_to(site.OUT).as_posix() in REVIEW_PAGES:
                 continue
             buttons = [a for t, a in doc.tags if t == "button" and a.get("class") == "theme-toggle"]
             self.assertEqual(len(buttons), 1)
@@ -110,6 +111,13 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(any("data-reveal" in a for _, a in home.tags))
         script = (site.OUT / "assets/motion.js").read_text(encoding="utf-8")
         self.assertNotIn("IntersectionObserver", script)
+
+    def test_complex_math_review_has_pdf_download(self):
+        review = self.pages[site.OUT / "complex-math/index.html"]
+        self.assertIn("/complex-math/", self.pages[site.OUT / "index.html"].links)
+        self.assertTrue(any(tag == "a" and attrs.get("href") == "homework-solutions.pdf"
+                            and "download" in attrs for tag, attrs in review.tags))
+        self.assertTrue((site.OUT / "complex-math/homework-solutions.pdf").read_bytes().startswith(b"%PDF-"))
 
     def test_circuit_review_answers_and_images(self):
         folder = site.OUT / "circuit"

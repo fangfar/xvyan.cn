@@ -121,7 +121,7 @@ $('mastered').addEventListener('click',()=>{
 });
 $('previous').addEventListener('click',()=>go(current-1));$('next').addEventListener('click',()=>go(current+1));
 const imageDialog=$('image-dialog');
-const imageScroll=imageDialog.querySelector('.image-scroll');
+const imageScroll=imageDialog?.querySelector('.image-scroll');
 const zoomButton=$('zoom-image');
 
 function setZoom(zoomed){
@@ -140,6 +140,6 @@ function openImage(source){
 }
 
 $('enlarge')?.addEventListener('click',()=>openImage($('circuit')));
-zoomButton.addEventListener('click',()=>setZoom(zoomButton.getAttribute('aria-pressed')==='false'));
-$('close-dialog').addEventListener('click',()=>imageDialog.close());
+zoomButton?.addEventListener('click',()=>setZoom(zoomButton.getAttribute('aria-pressed')==='false'));
+$('close-dialog')?.addEventListener('click',()=>imageDialog.close());
 buildNav();go(0);
