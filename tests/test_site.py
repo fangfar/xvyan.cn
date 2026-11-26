@@ -115,7 +115,7 @@ class SiteTests(unittest.TestCase):
     def test_complex_math_review_has_pdf_download(self):
         review = self.pages[site.OUT / "complex-math/index.html"]
         self.assertIn("/complex-math/", self.pages[site.OUT / "index.html"].links)
-        self.assertTrue(any(tag == "a" and attrs.get("href") == "homework-solutions.pdf"
+        self.assertTrue(any(tag == "a" and urlsplit(attrs.get("href", "")).path == "homework-solutions.pdf"
                             and "download" in attrs for tag, attrs in review.tags))
         self.assertTrue((site.OUT / "complex-math/homework-solutions.pdf").read_bytes().startswith(b"%PDF-"))
 
@@ -131,12 +131,14 @@ class SiteTests(unittest.TestCase):
             for number, question in enumerate(group["items"], 1):
                 with self.subTest(question=question["id"]):
                     self.assertEqual(question["id"], f"{week}-{number}")
-                    self.assertTrue(question["body"] and question["result"])
+                    self.assertTrue(question["body"] and question["result"] and question["steps"])
                     if question["kind"] == "单选题":
                         self.assertEqual(len(question["options"]), 4)
+                    elif question["kind"] != "填空题":
+                        self.assertTrue(question.get("written"))
                     source = question["source"]
                     source_counts[source] = source_counts.get(source, 0) + 1
-                    markup = [question["body"], question["result"], *question["options"]]
+                    markup = [question["body"], question["result"], question.get("written", ""), *question["options"]]
                     markup.extend(step["body"] for step in question["steps"])
                     doc = Document("".join(markup))
                     math = sum(tag == "math" for tag, _ in doc.tags)
@@ -147,8 +149,8 @@ class SiteTests(unittest.TestCase):
                         self.assertRegex(link, r"^images/(?:([a-f0-9]{20}|phasors-9-1[234])\.(png|jpg)|circuit-\d+-\d+\.svg)$")
                         self.assertTrue((folder / link).is_file(), link)
                         seen.add(link)
-        self.assertEqual(source_counts, {"学习通正确答案": 90, "学习通答案解析": 6, "独立推导 · 待学习通核对": 54})
-        self.assertEqual(typeset_formulas, 294)
+        self.assertEqual(source_counts, {"学习通正确答案": 78, "学习通答案解析": 2, "按题图独立复核": 16, "独立推导 · 待学习通核对": 54})
+        self.assertEqual(typeset_formulas, 286)
         self.assertEqual(sum(link.endswith(".svg") for link in seen), 11)
         self.assertEqual(seen, {f"images/{p.name}" for p in (ROOT / "circuit/images").iterdir()})
 

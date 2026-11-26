@@ -67,7 +67,19 @@ function go(index){
   }else row.append(label,document.createTextNode(option));
   options.append(row);
  });
- $('steps').replaceChildren();q.steps.forEach((item,i)=>{const el=document.createElement('article');el.className='step';el.innerHTML=`<span class="step-index">${String(i+1).padStart(2,'0')}</span><div class="step-content"><h3>${item.title}</h3><div class="step-copy">${item.body}</div></div>`;$('steps').append(el)});
+ const steps=$('steps');
+ steps.replaceChildren();
+ q.steps.forEach((item,i)=>{
+  const step=document.createElement('article');
+  step.className=item.title?'step':'step-copy';
+  step.innerHTML=item.title
+   ? `<span class="step-index">${String(i+1).padStart(2,'0')}</span><div class="step-content"><h4>${item.title}</h4><div class="step-copy">${item.body}</div></div>`
+   : item.body;
+  steps.append(step);
+ });
+ const result=$('result');
+ result.innerHTML=q.written??q.result;$('answer-source').textContent=q.source||'独立推导';
+ $('explanation-title').hidden=q.steps.length===0;
  document.querySelectorAll('.worked-figure, #answer-figure').forEach(figure=>{
   if (figure.querySelector('button')) return;
   const button=document.createElement('button');
@@ -77,11 +89,9 @@ function go(index){
   button.addEventListener('click',()=>openImage(figure.querySelector('img')));
   figure.append(button);
  });
- const result=$('result');
- result.innerHTML=q.result;$('answer-source').textContent=q.source||'独立推导';
  if(reviewKey){
   const letter=q.result.trim();
-  if(/^[A-D]$/.test(letter)){
+  if(!q.written && /^[A-D]$/.test(letter)){
    const correct=options.children[letter.charCodeAt(0)-65];
    if(correct) result.replaceChildren(correct.cloneNode(true));
   }

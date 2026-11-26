@@ -37,7 +37,7 @@
 .takeaway #result, .takeaway .option > div { font: inherit; }
 .takeaway #result { font-size: 17px; color: #23453c; }
 .takeaway .option { padding: 0; border: 0; background: transparent; color: inherit; }
-.step-content h3 { font-size: 15px; }
+.step-content h4 { font-size: 15px; }
 .step { margin-bottom: 18px; }
 
 .question-body img, .options img, .solution img {

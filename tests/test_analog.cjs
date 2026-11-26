@@ -13,12 +13,13 @@ for (const question of questions) {
   assert.ok(question.description && question.key && question.result && question.steps.length, question.id);
   if (question.image) assert.ok(fs.existsSync(path.join(root, 'images', question.image)), question.id);
   if (question.answerImage) assert.ok(fs.existsSync(path.join(root, 'images', question.answerImage)), question.id);
+  if (!question.options && question.kind !== '填空题') assert.ok(question.written, question.id);
 }
 const images = path.join(root, 'images');
 const referenced = new Set(questions.flatMap(q => [q.image, q.answerImage].filter(Boolean)));
 for (const question of questions) {
-  for (const step of question.steps) {
-    for (const [, image] of step.body.matchAll(/src="images\/([^"?]+)/g)) referenced.add(image);
+  for (const body of [question.written || '', ...question.steps.map(step => step.body)]) {
+    for (const [, image] of body.matchAll(/src="images\/([^"?]+)/g)) referenced.add(image);
   }
 }
 assert.deepEqual([...referenced].sort(), fs.readdirSync(images).sort());
