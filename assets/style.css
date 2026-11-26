@@ -66,15 +66,13 @@
   @media (hover:hover) and (pointer:fine){.site-nav a:hover{text-decoration:underline}}
   .site-nav .sep{color:var(--sub);margin:0 .5em}
 
-  /* 介绍与近况 */
+  /* 介绍 */
   .intro{margin-top:62px;max-width:38em}
   h1{
     font-family:Georgia,"Times New Roman","Songti SC","STSong",serif;
     font-size:40px;font-weight:500;line-height:1.25;margin:0 0 16px;
   }
   .intro p{margin:0 0 .6em}
-  .status{margin-top:22px;font-size:15px;color:var(--sub)}
-  .status .k{color:var(--ink)}
 
   /* 段落 */
   section{margin-top:74px;max-width:38em}
@@ -206,7 +204,6 @@
     footer{margin-top:64px;display:block;line-height:1.8}
     footer span{display:block;margin-bottom:12px}
   }
-  .intro .status{margin-top:28px;line-height:1.8;max-width:36rem}
   .project-name{font-size:1.25rem;line-height:1.5;margin:0 0 12px}
   .cta-row{margin-block:24px 28px;gap:12px 24px}
   .cta-row > a{min-height:44px;display:inline-flex;align-items:center}
@@ -228,7 +225,6 @@
     .star-count{justify-self:end}
     .cta-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px}
     .cta-row .btn-cta{padding-inline:20px}
-    .intro .status{margin-top:24px}
   }
 
   [hidden]{display:none!important}
@@ -248,7 +244,6 @@ main > section,.intro{max-width:none;margin-inline:0}
  #main:has(> #home){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px;align-items:start}
  #home,#works{margin-top:80px}
  #stars,#about{grid-column:1 / -1}
- #home .status{max-width:none}
 }
 #stars{margin-top:88px}
 .star-list{column-gap:64px}
@@ -260,11 +255,8 @@ main > section,.intro{max-width:none;margin-inline:0}
 @media (max-width:900px){#about{display:block}.about-copy{max-width:none}.star-list{column-gap:32px}}
 @media (max-width:560px){#stars{margin-top:60px}.star-count{margin-left:0}}
 
-  .status,.study-links{border-top:1px solid var(--hairline);padding-top:16px}
-  .status{display:flex;align-items:baseline;gap:12px}
-  .status .k{flex:none}
-  .status ul,.study-links ul{margin:0;padding:0;list-style:none;min-width:0}
-  .status ul{display:flex;flex-wrap:wrap;gap:4px 16px}
+  .study-links{border-top:1px solid var(--hairline);padding-top:16px}
+  .study-links ul{margin:0;padding:0;list-style:none;min-width:0}
   .study-links{margin-top:24px}
   .study-links h3{font:inherit;font-weight:600;margin:0 0 4px}
   .study-links a{display:inline-flex;align-items:center;min-height:44px}
