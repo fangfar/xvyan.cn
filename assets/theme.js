@@ -12,11 +12,13 @@
       button.title = dark ? '切换为浅色模式' : '切换为深色模式';
       button.setAttribute('aria-label', button.title);
     }
+    const colorScheme = document.querySelector('meta[name="color-scheme"]');
+    if (colorScheme) colorScheme.content = dark ? 'only dark' : 'only light';
     document.querySelector('meta[name="theme-color"]').content = dark ? '#201F1C' : '#FAF6EF';
   }
   document.addEventListener('DOMContentLoaded', () => {
     sync();
-    document.querySelector('.theme-toggle').addEventListener('click', () => {
+    document.querySelector('.theme-toggle')?.addEventListener('click', () => {
       root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
       preference = root.dataset.theme;
       try { localStorage.setItem('site-theme', preference); } catch (_) {}

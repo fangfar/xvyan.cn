@@ -2,9 +2,9 @@
 .nav-heading { cursor: pointer; }
 .section-label { margin-bottom: 16px; }
 .section-label h2 { font-size: 17px; }
-.answer-source { color: #446356; font-size: 12px; text-align: right; }
+.answer-source { color:var(--muted); font-size: 12px; text-align: right; }
 .question-body, .step-copy, .step-content p, .option {
-  color: #273b46;
+  color:var(--muted);
   font-size: 16px;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -25,7 +25,7 @@
 }
 .option > div { min-width: 0; }
 .option p { margin: 0; }
-.option .option-letter { flex: 0 0 24px; color: #375e51; font-family: inherit; }
+.option .option-letter { flex: 0 0 24px; color:var(--muted); font-family: inherit; }
 .paper-bottom { justify-content: flex-end; margin-top: 20px; padding-top: 14px; }
 .takeaway {
   display: block;
@@ -33,9 +33,9 @@
   padding: 14px 16px;
   overflow-x: auto;
 }
-.takeaway > span { display: block; margin-bottom: 5px; color: #416457; font-weight: 600; }
+.takeaway > span { display: block; margin-bottom: 5px; color:var(--muted); font-weight: 600; }
 .takeaway #result, .takeaway .option > div { font: inherit; }
-.takeaway #result { font-size: 17px; color: #23453c; }
+.takeaway #result { font-size: 17px; color:var(--muted); }
 .takeaway .option { padding: 0; border: 0; background: transparent; color: inherit; }
 .step-content h4 { font-size: 15px; }
 .step { margin-bottom: 18px; }
@@ -50,16 +50,16 @@
   padding: 0;
   border: 0;
   border-radius: 4px;
-  background: white;
+  background:var(--paper);
   cursor: zoom-in;
   vertical-align: middle;
 }
-.image-button:hover { outline: 1px solid #89a799; }
+.image-button:hover { outline:1px solid var(--accent); }
 .figure-button {
   display: block;
   width: fit-content;
   margin: 12px auto;
-  border: 1px solid #dce5df;
+  border:1px solid var(--border);
   padding: 6px;
 }
 .figure-button img { display: block; }
@@ -67,7 +67,7 @@
   display: block;
   content: "放大查看 ↗" / "";
   padding-top: 3px;
-  color: #416457;
+  color:var(--muted);
   font-size: 12px;
 }
 .image-scroll img { width: auto; max-width: 100%; }
@@ -92,3 +92,8 @@
   .figure-button { padding: 4px; }
   .takeaway { padding: 12px; }
 }
+
+.option .option-letter { color: var(--accent); }
+.takeaway #result { color: var(--ink); }
+.image-button { background: var(--diagram); }
+.figure-button::after { color: var(--diagram-ink); }

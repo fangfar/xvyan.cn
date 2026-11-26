@@ -74,14 +74,14 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(any(tag == "meta" and a.get("name") == "viewport" for tag, a in doc.tags))
                 scripts = [attrs for tag, attrs in doc.tags if tag == "script"]
                 if path == site.OUT / "analog/index.html":
-                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["questions.js", "stage.js", "app.js"])
-                    self.assertTrue(all("defer" in s for s in scripts))
+                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["../assets/theme.js", "questions.js", "stage.js", "app.js"])
+                    self.assertTrue(all("defer" in s for s in scripts[1:]))
                     self.assertTrue((site.OUT / "analog/images/mos.webp").is_file())
                     self.assertTrue((site.OUT / "analog/images/37.webp").is_file())
                     continue
                 if path.relative_to(site.OUT).as_posix() in REVIEW_PAGES[1:]:
-                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["questions.js", "../analog/app.js"])
-                    self.assertTrue(all("defer" in s for s in scripts))
+                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["../assets/theme.js", "questions.js", "../analog/app.js"])
+                    self.assertTrue(all("defer" in s for s in scripts[1:]))
                     continue
                 self.assertTrue(scripts[0]["src"].split("?")[0].endswith("assets/theme.js"))
                 if path == site.OUT / "index.html":

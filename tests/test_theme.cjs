@@ -33,3 +33,24 @@ for (const systemDark of [false, true]) for (const saved of [null, 'light', 'dar
   assert.equal(root.dataset.theme, chosen);
 }
 console.log('Theme checks passed: system preference, saved choice, switching, accessibility and unavailable storage.');
+
+{
+  const root = { dataset: {} }, scheme = {}, themeColor = {};
+  let ready;
+  vm.runInNewContext(source, {
+    document: {
+      documentElement: root,
+      addEventListener(_, callback) { ready = callback; },
+      querySelector(selector) {
+        if (selector === 'meta[name="color-scheme"]') return scheme;
+        return selector === 'meta[name="theme-color"]' ? themeColor : null;
+      },
+    },
+    window: { matchMedia: () => ({ matches: true, addEventListener() {} }) },
+    localStorage: { getItem: () => 'light' },
+  });
+  ready();
+  assert.equal(root.dataset.theme, 'light');
+  assert.equal(scheme.content, 'only light', 'Study pages respect the saved theme without a toggle');
+  assert.equal(themeColor.content, '#FAF6EF');
+}
