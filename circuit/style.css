@@ -97,3 +97,6 @@
 .takeaway #result { color: var(--ink); }
 .image-button { background: var(--diagram); }
 .figure-button::after { color: var(--diagram-ink); }
+
+.top-right a[download] { display: inline; color: var(--navy); font-weight: 600; white-space: nowrap; }
+@media (max-width: 460px) { #top-progress { display: none; } }

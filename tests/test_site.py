@@ -112,12 +112,14 @@ class SiteTests(unittest.TestCase):
         script = (site.OUT / "assets/motion.js").read_text(encoding="utf-8")
         self.assertNotIn("IntersectionObserver", script)
 
-    def test_complex_math_review_has_pdf_download(self):
-        review = self.pages[site.OUT / "complex-math/index.html"]
-        self.assertIn("/complex-math/", self.pages[site.OUT / "index.html"].links)
-        self.assertTrue(any(tag == "a" and urlsplit(attrs.get("href", "")).path == "homework-solutions.pdf"
-                            and "download" in attrs for tag, attrs in review.tags))
-        self.assertTrue((site.OUT / "complex-math/homework-solutions.pdf").read_bytes().startswith(b"%PDF-"))
+    def test_review_pdf_downloads(self):
+        for course in ("complex-math", "circuit"):
+            with self.subTest(course=course):
+                review = self.pages[site.OUT / course / "index.html"]
+                self.assertIn(f"/{course}/", self.pages[site.OUT / "index.html"].links)
+                self.assertTrue(any(tag == "a" and urlsplit(attrs.get("href", "")).path == "homework-solutions.pdf"
+                                    and "download" in attrs for tag, attrs in review.tags))
+                self.assertTrue((site.OUT / course / "homework-solutions.pdf").read_bytes().startswith(b"%PDF-"))
 
     def test_circuit_review_answers_and_images(self):
         folder = site.OUT / "circuit"
