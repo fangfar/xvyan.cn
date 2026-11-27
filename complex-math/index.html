@@ -11,10 +11,11 @@
   <script src="../assets/theme.js?v=study-paper"></script>
   <link rel="stylesheet" href="../analog/style.css?v=study-paper">
   <link rel="stylesheet" href="../circuit/style.css?v=20261127-pdf">
-  <script src="questions.js?v=20261128-solutions" defer></script>
+  <script src="questions.js?v=20261128-steps" defer></script>
   <script src="../analog/app.js?v=20261126-written" defer></script>
   <style>
-    .solution math[display="block"] { margin-block: .5em; }
+    .solution .katex:has(> math[display="block"]) { display: block; overflow-x: auto; }
+    .solution math[display="block"] { min-width: max-content; margin-block: .5em; }
     .question-body math, .option math, .step-copy math { max-width: 100%; }
     .question-body, .option > div, .step-copy, #result { overflow-x: auto; }
   </style>
@@ -23,7 +24,7 @@
   <a class="skip" href="#problem">跳到题目</a>
   <header class="topbar">
     <div class="brand"><span class="brand-icon" aria-hidden="true">∮</span><div><strong>复变函数与积分变换</strong><small>学习通作业复习</small></div></div>
-    <div class="top-right"><span id="top-progress">已掌握 0 / 67</span><a href="homework-solutions.pdf?v=20261128" download="复变函数与积分变换-学习通作业题目与解答.pdf">下载 PDF</a><span class="top-separator"></span><a href="../index.html">返回 Xv Yan</a></div>
+    <div class="top-right"><span id="top-progress">已掌握 0 / 67</span><a href="homework-solutions.pdf?v=20261128-steps" download="复变函数与积分变换-学习通作业题目与解答.pdf">下载 PDF</a><span class="top-separator"></span><a href="../index.html">返回 Xv Yan</a></div>
   </header>
   <div class="layout">
     <aside class="sidebar" aria-label="作业目录">
