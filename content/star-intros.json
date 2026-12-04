@@ -59,5 +59,11 @@
   "pdone/lx-music-source": "与洛雪音乐配合使用的音源相关资源。",
   "openclaw/openclaw": "可连接不同平台、执行任务的开源个人 AI 助手。",
   "fighting41love/funNLP": "汇总中文自然语言处理工具、词库与相关学习资料。",
-  "pot-app/pot-desktop": "跨平台划词翻译与文字识别工具。"
+  "pot-app/pot-desktop": "跨平台划词翻译与文字识别工具。",
+  "readest/readest": "跨平台电子书阅读器，支持批注、查词和阅读进度同步。",
+  "windirstat/windirstat": "Windows 磁盘空间分析工具，用交互式矩形树图定位大文件。",
+  "bleachbit/bleachbit": "适用于 Windows 和 Linux 的系统清理工具，可清除缓存和临时文件。",
+  "JimLiu/baoyu-skills": "宝玉分享的 AI 助手技能集，涵盖文章配图、封面和内容发布。",
+  "zhongerxin/Cowart": "面向 Codex 的无限画布插件，可在画布上构思、标注和迭代图片。",
+  "ShiGuangSchedule/shiguangschedule": "面向高校的开源课表工具，支持教务导入、课表定制和桌面小组件。"
 }

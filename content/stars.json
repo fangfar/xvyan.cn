@@ -1,13 +1,37 @@
 {
-  "updated": "2026-11-06",
+  "updated": "2026-12-04",
   "repositories": [
+    {
+      "name": "readest/readest",
+      "description": "Readest is a modern, feature-rich ebook reader designed for avid readers offering seamless cross-platform access, powerful tools, and an intuitive interface to elevate your reading experience."
+    },
+    {
+      "name": "windirstat/windirstat",
+      "description": "Windows disk usage analyzer and cleanup tool with interactive treemaps, large-file discovery, duplicate detection, and file-system monitoring."
+    },
+    {
+      "name": "bleachbit/bleachbit",
+      "description": "BleachBit system cleaner for Windows and Linux"
+    },
+    {
+      "name": "JimLiu/baoyu-skills",
+      "description": ""
+    },
+    {
+      "name": "zhongerxin/Cowart",
+      "description": ""
+    },
+    {
+      "name": "ShiGuangSchedule/shiguangschedule",
+      "description": "一款开源、无广告、极简的课程表 APP，支持教务导入"
+    },
     {
       "name": "emilkowalski/skills",
       "description": "Skills for Designers and Engineers."
     },
     {
       "name": "GopeedLab/gopeed",
-      "description": "  A fast, modern download manager for HTTP, BitTorrent, Magnet, and ed2k. Cross-platform, built with Golang and Flutter."
+      "description": "  A fast, modern download manager for HTTP, BitTorrent, Magnet, HlS(m3u8), FTP and ed2k. Cross-platform, built with Golang and Flutter."
     },
     {
       "name": "Embarcadero/Dev-Cpp",
@@ -35,7 +59,7 @@
     },
     {
       "name": "lemomo-ai/lemo-opuscar",
-      "description": "A toolbox of film styles made in code for Claude Code: 66 ready to use, and your own. Each style is a style prompt plus a demo film made entirely in code by Claude Opus 5.5, with no video model. By Lemomo. · 一套用代码做片的风格工具箱：66 种现成风格，也能做出你自己的"
+      "description": "A toolbox of film styles made in code for Claude Code: 99 ready to use, and your own. Each style is a style prompt plus a demo film made entirely in code by Claude Opus 5.5, with no video model. By Lemomo. · 一套用代码做片的风格工具箱：99 种现成风格，也能做出你自己的"
     },
     {
       "name": "eternity4719/HowToLiveBetter",
@@ -71,11 +95,11 @@
     },
     {
       "name": "mksglu/context-mode",
-      "description": "Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry."
+      "description": "Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry."
     },
     {
       "name": "cathrynlavery/diagram-design",
-      "description": "Editorial diagram design for Claude Code, Codex, GitHub Copilot, Cursor, Factory Droid, Qoder, and Pi. 45 diagram types. Self-contained HTML + SVG. No shadows. No Mermaid slop."
+      "description": "Editorial diagram design for Claude Code, Codex, GitHub Copilot, Cursor, Factory Droid, Qoder, and Pi. 54 diagram types. Self-contained HTML + SVG. No shadows. No Mermaid slop."
     },
     {
       "name": "storytold/artcraft",
@@ -179,7 +203,7 @@
     },
     {
       "name": "mvanhorn/last30days-skill",
-      "description": "AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary"
+      "description": "The #1 agentic social search engine. AI agent skill that researches any topic across Reddit, X, YouTube, TikTok, HN, Polymarket & 15+ sources."
     },
     {
       "name": "anthropics/claude-code",
@@ -187,7 +211,7 @@
     },
     {
       "name": "JuliusBrussee/caveman",
-      "description": "🪨 why use many token when few token do trick. Viral skill + proxy for coding agents that cuts 65% of tokens by talking like a caveman."
+      "description": "why use many token when few token do trick. Skill + local proxy for coding agents: shorter answers, smaller tool output, every original recoverable."
     },
     {
       "name": "521xueweihan/HelloGitHub",
