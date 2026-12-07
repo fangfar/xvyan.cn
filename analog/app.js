@@ -5,6 +5,15 @@ const storeKey=reviewKey||'analog-review-mastered-v1';
 let mastered=new Set();
 try { const saved=JSON.parse(localStorage.getItem(storeKey)||'[]'); if(Array.isArray(saved)) mastered=new Set(saved.filter(id=>all.some(q=>q.id===id))); } catch (_) { /* Reading remains available when storage is blocked. */ }
 let current=0;
+let questionMotion;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+
+function setAnswerOpen(open){
+ const solution=$('solution');
+ solution.hidden=!open;
+ $('show-answer').setAttribute('aria-expanded',String(open));
+ $('answer-toggle-label').textContent=open?'收起解答':'查看解答';
+}
 
 function writeProgress(){
  const n=mastered.size,total=all.length;
@@ -16,29 +25,61 @@ function writeProgress(){
  $('mastered').setAttribute('aria-pressed',String(active));
  $('mastered').textContent=active?'✓ 已掌握':'标记为已掌握';
  document.querySelectorAll('.nav-item').forEach(btn=>{
-  const icon=btn.querySelector('.nav-check'); icon.textContent=mastered.has(btn.dataset.id)?'✓':'';
+  const complete=mastered.has(btn.dataset.id);
+  btn.querySelector('.nav-check').textContent=complete?'✓':'';
+  btn.setAttribute('aria-label',btn.dataset.label+(complete?'，已掌握':''));
  });
 }
-function buildNav(){
- const nav=$('navigation'),select=$('question-select');
- groups.forEach(g=>{
-  const section=document.createElement('details'); section.className='nav-group';
-  const heading=document.createElement('summary'); heading.className='nav-heading'; heading.textContent=`${g.title}  ${g.topic}`; section.append(heading);
-  const items=document.createElement('div'); items.className='nav-items';
-  const optgroup=document.createElement('optgroup'); optgroup.label=`${g.title} · ${g.topic}`;
-  g.items.forEach(q=>{
-   const index=all.findIndex(x=>x.id===q.id); const button=document.createElement('button'); button.type='button'; button.className='nav-item'; button.dataset.id=q.id;
-   const code=document.createElement('span');code.className='nav-code';code.textContent=q.navNumber??(q.id.includes('-')?q.id.split('-')[1].padStart(2,'0'):q.id);
-   const label=document.createElement('span');label.textContent=q.title.replace(/^(第\s*\d+\s*题|简答\s*\d+|\d+\.\d+)\s*/, '');
-   const check=document.createElement('span');check.className='nav-check';check.setAttribute('aria-hidden','true');button.append(code,label,check);button.addEventListener('click',()=>go(index));items.append(button);
-   const option=document.createElement('option');option.value=String(index);option.textContent=q.title;optgroup.append(option);
-  });
-  section.append(items);nav.append(section);select.append(optgroup);
- });
- select.addEventListener('change',e=>go(Number(e.target.value)));
+function buildNav(nav,choose){
+ const mobile=nav.id==='picker-groups';
+ let index=0;
+ for(const group of groups){
+  const section=document.createElement('details');
+  section.className='nav-group';
+  if(mobile) section.setAttribute('name','mobile-question-groups');
+  const heading=document.createElement('summary');
+  heading.className='nav-heading';
+  const title=document.createElement('strong');
+  title.textContent=group.title;
+  const topic=document.createElement('span');
+  topic.textContent=group.topic;
+  heading.append(title,topic);
+  if(mobile){
+   const length=document.createElement('small');
+   length.textContent=group.items.length+' 题';
+   heading.append(length);
+  }
+  const items=document.createElement('div');
+  items.className='nav-items';
+  for(const question of group.items){
+   const target=index++;
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='nav-item';
+   button.dataset.id=question.id;
+   button.dataset.label=group.title+'，'+question.title;
+   const code=document.createElement('span');
+   code.className='nav-code';
+   code.textContent=question.navNumber??(question.id.includes('-')?question.id.split('-')[1].padStart(2,'0'):question.id);
+   const label=document.createElement('span');
+   label.className='nav-label';
+   label.textContent=question.title.replace(/^(第\s*\d+\s*题|简答\s*\d+|\d+\.\d+)\s*/, '')||question.kind;
+   const check=document.createElement('span');
+   check.className='nav-check';
+   check.setAttribute('aria-hidden','true');
+   button.append(code,label,check);
+   button.addEventListener('click',()=>choose(target));
+   items.append(button);
+  }
+  section.append(heading,items);
+  nav.append(section);
+ }
 }
 function go(index){
  if(index<0||index>=all.length)return;
+ const changed=index!==current;
+ $('solution').classList.remove('answer-motion');
+ setAnswerOpen(false);
  current=index;const q=all[current],g=groups[q.groupIndex];
  const breadcrumb=$('breadcrumb');
  if(breadcrumb) breadcrumb.innerHTML=`复习目录　/　${g.title}　/　<b>${g.topic}</b>`;
@@ -49,7 +90,6 @@ function go(index){
  $('counter').textContent=`${String(current+1).padStart(2,'0')} / ${String(all.length).padStart(2,'0')}`;
  const hint=$('question-hint');
  if(hint){ hint.open=false; hint.hidden=!q.key; $('key-point').textContent=q.key||''; }
- $('question-select').value=String(current);
  const fig=$('circuit-figure');if(fig)fig.hidden=!q.image;
  if(q.image){
   const type=q.id==='4-1'||q.id==='4-2'?'特性曲线':q.id==='4-3'?'器件符号':'电路图';
@@ -108,8 +148,8 @@ function go(index){
  }
  const answerFig=$('answer-figure');if(answerFig)answerFig.hidden=!q.answerImage;
  if(q.answerImage){$('answer-image').src=`images/${q.answerImage}?v=20261119-review`;$('answer-image').alt='稳压管输出限幅波形，标出上下限电压'}
- $('solution').hidden=true;$('show-answer').setAttribute('aria-expanded','false');$('show-answer').innerHTML='查看解答 <span aria-hidden="true">↗</span>';
  $('previous').disabled=current===0;$('next').disabled=current===all.length-1;
+ $('picker-progress').textContent=(current+1)+' / '+all.length;
  $('pager-label').textContent=`${current+1} / ${all.length}`;
  document.querySelectorAll('.nav-item').forEach(btn=>{
   if(btn.dataset.id===q.id){
@@ -118,11 +158,21 @@ function go(index){
   }else btn.removeAttribute('aria-current');
  });
  writeProgress();window.scrollTo({top:0,behavior:'auto'});
+ if(changed){
+  questionMotion?.cancel();
+  const reduced=reducedMotion.matches;
+  questionMotion=$('question-content').animate(
+   [{opacity:reduced ? .94 : .8,translate:reduced ? 'none' : '0 4px'},{opacity:1,translate:'none'}],
+   {duration:reduced?80:160,easing:'cubic-bezier(.23, 1, .32, 1)'}
+  );
+ }
 }
 $('show-answer').addEventListener('click',()=>{
- const open=$('solution').hidden;$('solution').hidden=!open;$('show-answer').setAttribute('aria-expanded',String(open));
- $('show-answer').innerHTML=open?'收起解答 <span aria-hidden="true">↑</span>':'查看解答 <span aria-hidden="true">↗</span>';
- if(open) $('solution').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ const solution=$('solution');
+ const open=solution.hidden;
+ solution.classList.add('answer-motion');
+ setAnswerOpen(open);
+ if(open) solution.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth',block:'start'});
 });
 $('mastered').addEventListener('click',()=>{
  const id=all[current].id;if(mastered.has(id))mastered.delete(id);else mastered.add(id);
@@ -152,4 +202,22 @@ function openImage(source){
 $('enlarge')?.addEventListener('click',()=>openImage($('circuit')));
 zoomButton?.addEventListener('click',()=>setZoom(zoomButton.getAttribute('aria-pressed')==='false'));
 $('close-dialog')?.addEventListener('click',()=>imageDialog.close());
-buildNav();go(0);
+const questionPicker=$('question-picker');
+$('question-picker-trigger').addEventListener('click',()=>{
+ const selected=questionPicker.querySelector('[aria-current="page"]');
+ const group=selected.closest('details');
+ group.open=true;
+ questionPicker.showModal();
+ group.scrollIntoView({block:'center',behavior:'instant'});
+ selected.scrollIntoView({block:'nearest',behavior:'instant'});
+});
+$('close-question-picker').addEventListener('click',()=>questionPicker.close());
+questionPicker.addEventListener('click',event=>{
+ if(event.target===questionPicker && event.clientY<questionPicker.getBoundingClientRect().top) questionPicker.close();
+});
+buildNav($('navigation'),go);
+buildNav($('picker-groups'),index=>{
+ questionPicker.close();
+ if(index!==current) go(index);
+});
+go(0);

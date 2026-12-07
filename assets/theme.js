@@ -14,7 +14,8 @@
     }
     const colorScheme = document.querySelector('meta[name="color-scheme"]');
     if (colorScheme) colorScheme.content = dark ? 'only dark' : 'only light';
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#201F1C' : '#FAF6EF';
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor.content = dark ? themeColor.dataset?.dark || '#201F1C' : themeColor.dataset?.light || '#FAF6EF';
   }
   document.addEventListener('DOMContentLoaded', () => {
     sync();

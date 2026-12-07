@@ -35,7 +35,7 @@ for (const systemDark of [false, true]) for (const saved of [null, 'light', 'dar
 console.log('Theme checks passed: system preference, saved choice, switching, accessibility and unavailable storage.');
 
 {
-  const root = { dataset: {} }, scheme = {}, themeColor = {};
+  const root = { dataset: {} }, scheme = {}, themeColor = { dataset: { light: '#F9F8F6', dark: '#252629' } };
   let ready;
   vm.runInNewContext(source, {
     document: {
@@ -52,5 +52,5 @@ console.log('Theme checks passed: system preference, saved choice, switching, ac
   ready();
   assert.equal(root.dataset.theme, 'light');
   assert.equal(scheme.content, 'only light', 'Study pages respect the saved theme without a toggle');
-  assert.equal(themeColor.content, '#FAF6EF');
+  assert.equal(themeColor.content, '#F9F8F6');
 }

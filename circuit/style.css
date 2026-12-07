@@ -4,7 +4,7 @@
 .section-label h2 { font-size: 17px; }
 .answer-source { color:var(--muted); font-size: 12px; text-align: right; }
 .question-body, .step-copy, .step-content p, .option {
-  color:var(--muted);
+  color:var(--ink);
   font-size: 16px;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -26,7 +26,7 @@
 .option > div { min-width: 0; }
 .option p { margin: 0; }
 .option .option-letter { flex: 0 0 24px; color:var(--muted); font-family: inherit; }
-.paper-bottom { justify-content: flex-end; margin-top: 20px; padding-top: 14px; }
+.paper-bottom { justify-content: flex-end; margin-top: 20px; }
 .takeaway {
   display: block;
   margin: 0 0 20px;
@@ -88,7 +88,9 @@
 
 @media (max-width: 700px) {
   .paper, .solution { padding-inline: 14px; }
-  .option { padding-block: 9px; }
+  .option { padding-block: 8px; }
+  .options { gap: 6px; }
+  .paper-bottom { margin-top: 14px; }
   .figure-button { padding: 4px; }
   .takeaway { padding: 12px; }
 }

@@ -6,13 +6,12 @@
   <meta name="description" content="电路分析基础作业与阶段测试逐题复习，包含题图、学习通参考答案和独立推导。">
   <meta name="color-scheme" content="light">
   <title>电路分析基础 · 作业复习</title>
-  <meta name="color-scheme" content="only light">
-  <meta name="theme-color" content="#FAF6EF">
-  <script src="../assets/theme.js?v=study-paper"></script>
-  <link rel="stylesheet" href="../analog/style.css?v=study-paper">
-  <link rel="stylesheet" href="style.css?v=20261127-pdf">
+  <meta name="theme-color" content="#F9F8F6" data-light="#F9F8F6" data-dark="#252629">
+  <script src="../assets/theme.js?v=20261207-picker"></script>
+  <link rel="stylesheet" href="../analog/style.css?v=20261207-picker">
+  <link rel="stylesheet" href="style.css?v=20261207-picker">
   <script src="questions.js?v=20261126-written" defer></script>
-  <script src="../analog/app.js?v=20261126-written" defer></script>
+  <script src="../analog/app.js?v=20261207-picker" defer></script>
 </head>
 <body data-review-key="circuit-review-mastered-v1">
   <a class="skip" href="#problem">跳到题目</a>
@@ -27,16 +26,17 @@
       <div class="side-footer"><span class="progress-label">复习进度 <strong id="progress-count">0 / 150</strong></span><div class="progress-track"><span id="progress-bar"></span></div><small>标记“已掌握”后自动记录</small></div>
     </aside>
     <main id="problem" tabindex="-1">
-      <div class="mobile-nav"><label for="question-select">选择题目</label><select id="question-select"></select></div>
       <div class="reading">
-        <div class="breadcrumb" id="breadcrumb"></div>
-        <div class="title-line"><div><h1 id="question-title"></h1><p id="question-subtitle"></p></div><span class="counter" id="counter"></span></div>
-        <section class="paper" aria-labelledby="problem-title">
-          <div class="section-label"><h2 id="problem-title">题目</h2><span id="question-kind" hidden></span></div>
-          <div id="question-body" class="question-body"></div>
-          <div id="options" class="options"></div>
-          <div class="paper-bottom"><button class="answer-toggle" id="show-answer" type="button" aria-expanded="false" aria-controls="solution">查看解答 <span aria-hidden="true">↗</span></button></div>
-        </section>
+        <div id="question-content">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <div class="title-line"><div><h1 id="question-title"></h1><p id="question-subtitle"></p></div><span class="counter" id="counter"></span></div>
+          <section class="paper" aria-labelledby="problem-title">
+            <div class="section-label"><h2 id="problem-title">题目</h2><span id="question-kind" hidden></span></div>
+            <div id="question-body" class="question-body"></div>
+            <div id="options" class="options"></div>
+            <div class="paper-bottom"><button class="answer-toggle" id="show-answer" type="button" aria-expanded="false" aria-controls="solution"><span id="answer-toggle-label">查看解答</span><span aria-hidden="true">▾</span></button></div>
+          </section>
+        </div>
         <section id="solution" class="solution" hidden aria-labelledby="solution-title">
           <div class="section-label"><h2 id="solution-title">参考解答</h2><span class="answer-source" id="answer-source"></span></div>
           <div class="takeaway"><span>作业写法</span><div id="result"></div></div>
@@ -44,11 +44,18 @@
           <div id="steps" class="steps"></div>
           <div class="master-row"><div><strong>这道题会了吗？</strong><small>理解思路后，可以标记为已掌握。</small></div><button id="mastered" class="master-button" type="button" aria-pressed="false">标记为已掌握</button></div>
         </section>
-        <div class="pager"><button id="previous" type="button">← <span>上一题</span></button><span id="pager-label"></span><button id="next" type="button"><span>下一题</span> →</button></div>
+        <div class="pager"><button id="previous" type="button">← <span>上一题</span></button><span id="pager-label"></span><button class="question-picker-trigger" id="question-picker-trigger" type="button" aria-haspopup="dialog" aria-controls="question-picker">题目目录 <span id="picker-progress"></span></button><button id="next" type="button"><span>下一题</span> →</button></div>
         <footer>题目取自学习通「电路分析基础」。独立推导在解答中标明。更新于 2026 年 11 月 27 日。</footer>
       </div>
     </main>
   </div>
+  <dialog id="question-picker" class="question-picker" aria-labelledby="picker-title">
+    <div class="picker-header">
+      <h2 id="picker-title">题目目录</h2>
+      <button type="button" id="close-question-picker" autofocus>关闭</button>
+    </div>
+    <div id="picker-groups" class="picker-groups"></div>
+  </dialog>
   <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-dialog-title">
     <div class="dialog-header">
       <strong id="image-dialog-title">查看图片</strong>
