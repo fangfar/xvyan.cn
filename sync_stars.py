@@ -23,7 +23,14 @@ def sync(target=TARGET):
             batch = json.load(response)
         if not isinstance(batch, list):
             raise ValueError("GitHub returned an invalid stars list")
-        repositories.extend({"name": repo["full_name"], "description": repo["description"] or ""} for repo in batch)
+        for repo in batch:
+            # Some GitHub descriptions contain thousands of spaces or a whole index.
+            entry = {"name": repo["full_name"], "description": " ".join((repo["description"] or "").split())[:280]}
+            if repo.get("language"):
+                entry["language"] = repo["language"]
+            if repo.get("topics"):
+                entry["topics"] = repo["topics"][:3]
+            repositories.append(entry)
         if len(batch) < 100:
             break
         page += 1

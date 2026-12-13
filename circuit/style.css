@@ -50,7 +50,7 @@
   padding: 0;
   border: 0;
   border-radius: 4px;
-  background:var(--paper);
+  background:var(--panel);
   cursor: zoom-in;
   vertical-align: middle;
 }
@@ -100,5 +100,6 @@
 .image-button { background: var(--diagram); }
 .figure-button::after { color: var(--diagram-ink); }
 
-.top-right a[download] { display: inline; color: var(--navy); font-weight: 600; white-space: nowrap; }
-@media (max-width: 460px) { #top-progress { display: none; } }
+@media (max-width: 700px) {
+  .question-body > .figure-button img { max-height: min(38dvh, 206px); object-fit: contain; }
+}

@@ -8,18 +8,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
-NAV = [("home", "首页"), ("works", "作品"), ("stars", "收藏"), ("about", "关于")]
+NAV = [("home", "首页"), ("works", "作品"), ("notes", "笔记"), ("stars", "星标"), ("about", "关于")]
+
+
+def star_summary(repo):
+    """Use the repository's own text or facts until a Chinese introduction is written."""
+    text = " ".join(repo["description"].split())
+    if text:
+        return text if len(text) <= 80 else text[:79].rstrip() + "…"
+    topics = "、".join(repo.get("topics", [])[:3])
+    language = repo.get("language")
+    if topics:
+        return f"项目主题包括 {topics}。"[:80]
+    if language:
+        return f"主要使用 {language} 编写的开源项目。"[:80]
+    owner, project = repo["name"].split("/")
+    return f"{owner} 在 GitHub 上公开的 {project} 项目。"
 
 
 def load_stars():
     data = json.loads((ROOT / "content/stars.json").read_text(encoding="utf-8"))
     validate_stars(data)
     intros = json.loads((ROOT / "content/star-intros.json").read_text(encoding="utf-8"))
+    by_name = {name.casefold(): intro for name, intro in intros.items()}
     for repo in data["repositories"]:
-        intro = intros.get(repo["name"], "中文简介待整理，可前往仓库查看项目说明。")
-        if not isinstance(intro, str) or not 1 <= len(intro.strip()) <= 64:
+        intro = by_name.get(repo["name"].casefold())
+        if intro is not None and (not isinstance(intro, str) or not 1 <= len(intro.strip()) <= 64):
             raise ValueError(f"Invalid Chinese introduction for {repo['name']}")
-        repo["description"] = intro
+        repo["description"] = intro or star_summary(repo)
     return data
 
 
@@ -35,6 +51,7 @@ def validate_stars(data):
 
 
 def layout(title, description, active, body, prefix=""):
+    appearance_version = hashlib.sha256((ROOT / "assets/appearance.css").read_bytes()).hexdigest()[:12]
     style_version = hashlib.sha256((ROOT / "assets/style.css").read_bytes()).hexdigest()[:12]
     script = ""
     if not prefix and not active:
@@ -51,6 +68,7 @@ def layout(title, description, active, body, prefix=""):
   <meta name="theme-color" content="#FAF6EF">
   <title>{escape(title)} · Xv Yan</title>
   <script src="{prefix}assets/theme.js?v={theme_version}"></script>
+  <link rel="stylesheet" href="{prefix}assets/appearance.css?v={appearance_version}">
   <link rel="stylesheet" href="{prefix}assets/style.css?v={style_version}">
   {script}
 </head>
@@ -58,7 +76,7 @@ def layout(title, description, active, body, prefix=""):
   <a class="skip-link" href="#main">跳到正文</a>
   <div class="page">
   <header class="site-head site-header">
-    <a class="brand" href="{prefix or './'}" aria-label="Xv Yan 首页">Xv Yan</a>
+    <a class="brand" href="{prefix or './'}" aria-label="Xv Yan 首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 13.5 30 3 20 29l-7-10-5 5 .5-6Z" fill="currentColor"/><path d="M8.5 18 30 3 13 19" fill="var(--paper)"/></svg>Xv Yan</a>
     <nav class="site-nav" aria-label="主导航">{nav}</nav>
     <button class="theme-toggle" type="button" aria-label="切换为深色模式" aria-pressed="false" title="切换为深色模式">
       <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
@@ -66,7 +84,7 @@ def layout(title, description, active, body, prefix=""):
     </button>
   </header>
   <main id="main" tabindex="-1">{body}</main>
-  <footer><span>Xv Yan · xvyan.cn</span><a href="{prefix}#home">回到顶部</a></footer>
+  <footer><span>Xv Yan</span><a href="{prefix}#home">回到顶部</a></footer>
   </div>
 </body>
 </html>
@@ -82,16 +100,29 @@ def write(path, content):
 def build():
     stars = load_stars()
     OUT.mkdir(exist_ok=True)
-    for directory in ("articles", "analog", "complex-math"):
+    for directory in ("articles", "analog", "circuit", "complex-math", "assets/downloads"):
         target = OUT / directory
         if target.exists():
             shutil.rmtree(target)
-    shutil.copytree(ROOT / "assets", OUT / "assets", dirs_exist_ok=True)
-    shutil.copytree(ROOT / "analog", OUT / "analog", dirs_exist_ok=True)
-    shutil.copytree(ROOT / "circuit", OUT / "circuit", dirs_exist_ok=True)
-    shutil.copytree(ROOT / "complex-math", OUT / "complex-math")
-    (OUT / "assets/avatar.webp").unlink(missing_ok=True)
-    repositories = ''.join(f'''<li data-search="{escape(repo['name'].lower() + ' ' + repo['description'].lower(), quote=True)}"><a class="star-repo" href="https://github.com/{escape(repo['name'], quote=True)}">{escape(repo['name'])}</a><span class="star-desc">{escape(repo['description'])}</span></li>''' for repo in stars['repositories'])
+    exclude = shutil.ignore_patterns("downloads", "*.apk", "*.sha256", "*.pdf", "*.zip", "editorial-desk.webp")
+    shutil.copytree(ROOT / "assets", OUT / "assets", dirs_exist_ok=True, ignore=exclude)
+    for course in ("analog", "circuit", "complex-math"):
+        shutil.copytree(ROOT / course, OUT / course, ignore=exclude)
+    for old_image in ("avatar.webp", "editorial-desk.webp"):
+        (OUT / "assets" / old_image).unlink(missing_ok=True)
+    topics = json.loads((ROOT / "content/star-topics.json").read_text(encoding="utf-8"))
+    lookup = {name.casefold(): topic for topic, names in topics.items() for name in names}
+    items = []
+    for repo in stars["repositories"]:
+        name = repo["name"]
+        topic = lookup.get(name.casefold(), "其他")
+        search = escape(f"{name} {repo['description']} {topic}".lower(), quote=True)
+        items.append(
+            f'<li data-search="{search}" data-topic="{escape(topic, quote=True)}">'
+            f'<a class="star-repo" href="https://github.com/{escape(name, quote=True)}">{escape(name)}</a>'
+            f'<span class="star-desc">{escape(repo["description"])}</span></li>'
+        )
+    repositories = "".join(items)
     home = (ROOT / "home.html").read_text(encoding="utf-8")
     home = home.replace("__REPOSITORIES__", repositories).replace("__COUNT__", str(len(stars['repositories']))).replace("__UPDATED__", escape(stars['updated'], quote=True))
     write("index.html", layout("首页", "Xv Yan 的个人网站，分享作品与收藏。", "", home))

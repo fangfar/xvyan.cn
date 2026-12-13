@@ -64,7 +64,7 @@ class SiteTests(unittest.TestCase):
                         self.assertIn(unquote(url.fragment), target_doc.ids)
 
     def test_page_structure_and_no_external_runtime_dependencies(self):
-        self.assertEqual(len(self.pages), 8)
+        self.assertEqual(len(self.pages), 9)
         for path, doc in self.pages.items():
             with self.subTest(page=str(path)):
                 self.assertEqual(sum(tag == "h1" for tag, _ in doc.tags), 1)
@@ -80,7 +80,10 @@ class SiteTests(unittest.TestCase):
                     self.assertTrue((site.OUT / "analog/images/37.webp").is_file())
                     continue
                 if path.relative_to(site.OUT).as_posix() in REVIEW_PAGES[1:]:
-                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["../assets/theme.js", "questions.js", "../analog/app.js"])
+                    expected = ["../assets/theme.js", "questions.js", "headings.js", "../analog/app.js"]
+                    if path.parent.name == "complex-math":
+                        expected.append("equations.js")
+                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], expected)
                     self.assertTrue(all("defer" in s for s in scripts[1:]))
                     continue
                 self.assertTrue(scripts[0]["src"].split("?")[0].endswith("assets/theme.js"))
@@ -112,14 +115,43 @@ class SiteTests(unittest.TestCase):
         script = (site.OUT / "assets/motion.js").read_text(encoding="utf-8")
         self.assertNotIn("IntersectionObserver", script)
 
-    def test_review_pdf_downloads(self):
-        for course in ("complex-math", "circuit"):
-            with self.subTest(course=course):
-                review = self.pages[site.OUT / course / "index.html"]
-                self.assertIn(f"/{course}/", self.pages[site.OUT / "index.html"].links)
-                self.assertTrue(any(tag == "a" and urlsplit(attrs.get("href", "")).path == "homework-solutions.pdf"
-                                    and "download" in attrs for tag, attrs in review.tags))
-                self.assertTrue((site.OUT / course / "homework-solutions.pdf").read_bytes().startswith(b"%PDF-"))
+    def test_portfolio_routes_visitors_without_shipping_downloads(self):
+        home = self.pages[site.OUT / "index.html"]
+        self.assertIn("https://design.xvyan.cn/", home.links)
+        self.assertIn("https://morrow.xvyan.cn/", home.links)
+        self.assertNotIn("SHA-256", "".join(home.text))
+        for doc in self.pages.values():
+            self.assertFalse(any("download" in attrs for _, attrs in doc.tags))
+        for course in ("analog", "circuit", "complex-math"):
+            self.assertIn(f"/{course}/", home.links)
+            doc = self.pages[site.OUT / course / "index.html"]
+            self.assertIn("course-switch", doc.ids)
+            self.assertIn("../index.html#notes", doc.links)
+        self.assertFalse((site.OUT / "assets/downloads").exists())
+        self.assertFalse((site.OUT / "assets/editorial-desk.webp").exists())
+        for pattern in ("*.apk", "*.sha256", "*.pdf", "*.zip"):
+            self.assertFalse(list(site.OUT.rglob(pattern)))
+
+    def test_stars_are_classified_and_summarized(self):
+        topics = json.loads((ROOT / "content/star-topics.json").read_text(encoding="utf-8"))
+        intros = json.loads((ROOT / "content/star-intros.json").read_text(encoding="utf-8"))
+        names = [name for group in topics.values() for name in group]
+        self.assertCountEqual(names, intros.keys())
+        self.assertNotIn("待整理", "".join(self.pages[site.OUT / "index.html"].text))
+        self.assertIn("Python", site.star_summary({"name":"owner/project", "description":"", "language":"Python"}))
+        self.assertIn("paper", site.star_summary({"name":"owner/project", "description":"", "topics":["paper"]}))
+
+    def test_question_directory_titles_follow_existing_ids(self):
+        for course, total in (("circuit", 150), ("complex-math", 67)):
+            folder = site.OUT / course
+            script = (folder / "questions.js").read_text(encoding="utf-8")
+            ids = [json.loads(line.strip().rstrip(","))["id"] for line in script.splitlines()
+                   if line.strip().startswith('{"id":')]
+            index = (folder / "headings.js").read_text(encoding="utf-8")
+            headings = json.loads(index.split("window.reviewHeadings = ")[1].rstrip(";\n"))
+            self.assertEqual(len(ids), total)
+            self.assertCountEqual(ids, headings.keys())
+            self.assertTrue(all(title.strip() for title in headings.values()))
 
     def test_circuit_review_answers_and_images(self):
         folder = site.OUT / "circuit"
@@ -228,7 +260,7 @@ class SiteTests(unittest.TestCase):
             with patch.object(site, "ROOT", root):
                 repos = site.load_stars()["repositories"]
             self.assertEqual(repos[0]["description"], intros["openai/codex"])
-            self.assertEqual(repos[1]["description"], "中文简介待整理，可前往仓库查看项目说明。")
+            self.assertEqual(repos[1]["description"], "x" * 79 + "…")
             self.assertEqual((root / "content/star-intros.json").read_bytes(), original)
 
     def test_sync_fetches_all_pages_and_preserves_snapshot_on_failure(self):
@@ -263,10 +295,9 @@ class SiteTests(unittest.TestCase):
     def test_deployment_domain_matches_repository(self):
         self.assertEqual((site.OUT / "CNAME").read_text(encoding="utf-8").strip(), "xvyan.cn")
 
-    def test_morrow_links_use_current_domain_and_repository(self):
+    def test_morrow_links_use_current_domain(self):
         links = [link for doc in self.pages.values() for link in doc.links]
         self.assertIn("https://morrow.xvyan.cn/", links)
-        self.assertIn("https://github.com/fangfar/Morrow", links)
         for link in links:
             self.assertNotIn("courselens.xvyan.cn", link)
             self.assertNotIn("/CourseLens-public", link)

@@ -1,0 +1,62 @@
+/* Shared appearance control for the portfolio and reading pages. */
+:root {
+  color-scheme: light;
+  --paper: #faf6ef;
+  --panel: #fffcf7;
+  --ink: #37332e;
+  --ink-deep: #282520;
+  --sub: #6c6359;
+  --hairline: #e0d9ce;
+  --accent: #a54727;
+  --tint: #f3e5d9;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #201f1c;
+  --panel: #292824;
+  --ink: #e8e2d9;
+  --ink-deep: #fcf7ee;
+  --sub: #bbb2a6;
+  --hairline: #45413b;
+  --accent: #efa380;
+  --tint: #453126;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 160ms ease;
+}
+.theme-sun, [data-theme="dark"] .theme-moon { opacity: 0 }
+[data-theme="dark"] .theme-sun { opacity: 1 }
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover { background: var(--tint); color: var(--accent) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle svg { transition: transform 280ms var(--ease), opacity 160ms ease }
+  .theme-sun { transform: rotate(-65deg) scale(.65) }
+  [data-theme="dark"] .theme-moon { transform: rotate(65deg) scale(.65) }
+  [data-theme="dark"] .theme-sun { transform: none }
+  .theme-toggle:active svg { scale: .94 }
+}

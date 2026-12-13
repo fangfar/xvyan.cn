@@ -19,7 +19,7 @@ function writeProgress(){
  const n=mastered.size,total=all.length;
  $('top-progress').textContent=`已掌握 ${n} / ${total}`;
  $('progress-count').textContent=`${n} / ${total}`;
- $('progress-bar').style.width=`${n/total*100}%`;
+ $('progress-bar').style.transform='scaleX('+(n/total)+')';
  $('side-total').textContent=`${total} 道题`;
  const active=mastered.has(all[current].id);
  $('mastered').setAttribute('aria-pressed',String(active));
@@ -30,6 +30,105 @@ function writeProgress(){
   btn.setAttribute('aria-label',btn.dataset.label+(complete?'，已掌握':''));
  });
 }
+// Parse the text once. A template keeps all question images inert until a question opens.
+const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+const directory = all.map(q => {
+ const group = groups[q.groupIndex];
+ const template = document.createElement('template');
+ template.innerHTML = q.body || q.description || '';
+ const fragment = template.content;
+ const formulas = [...fragment.querySelectorAll('annotation')].map(node => node.textContent);
+ const alt = [...fragment.querySelectorAll('img')].map(node => node.alt);
+ fragment.querySelectorAll('math').forEach(math => math.replaceWith('…'));
+ const stem = fragment.textContent.replace(/\s+/g, ' ').trim();
+ const title = q.title.replace(/^(第\s*\d+\s*题|简答\s*\d+|\d+\.\d+)[\s·]*/, '') || q.kind;
+ const short = window.reviewHeadings?.[q.id] || title;
+ const search = normalize([q.title, q.id, q.kind, short, stem, ...alt, ...formulas].join(' '));
+ const chapter = normalize(group.title + ' ' + group.topic);
+ return { title, short, search, chapter, stem };
+});
+
+function setupFinder(nav, mobile) {
+ const field = document.createElement('div');
+ field.className = 'question-search';
+ field.innerHTML = '<input type="search" autocomplete="off" placeholder="搜题目、章节或 #题号" aria-label="搜索题目目录" aria-keyshortcuts="/"><span role="status" hidden></span>';
+ nav.before(field);
+ const search = field.querySelector('input');
+ search.id = nav.id + '-search';
+ search.setAttribute('aria-controls', nav.id);
+ const status = field.querySelector('span');
+ const sections = [...nav.children];
+ const buttons = [...nav.querySelectorAll('.nav-item')];
+ let before;
+ function filter() {
+  const query = search.value.normalize('NFKC').trim()
+   .replace(/第\s*(\d+)\s*(周|题|章|次)/g, '第$1$2').replace(/#\s+(?=\d)/g, '#');
+  const words = query.split(/\s+/).filter(Boolean).map(normalize);
+  const active = words.length > 0;
+  if (active && !before) before = sections.map(group => group.open);
+  nav.classList.toggle('searching', active);
+  // A topic shared by a whole chapter must not hide the actual matching questions.
+  const criteria = words.map(word => {
+   if (/^#\d+$/.test(word)) return (_, index) => index + 1 === Number(word.slice(1));
+   const key = directory.some(item => item.search.includes(word)) ? 'search' : 'chapter';
+   return item => item[key].includes(word);
+  });
+  let matches = 0;
+  buttons.forEach((button, index) => {
+   const item = directory[index];
+   button.hidden = !criteria.every(match => match(item, index));
+   if (!button.hidden) matches++;
+   if (mobile && !button.hidden) {
+    const label = button.querySelector('.nav-label');
+    const text = active && item.stem ? item.short+' · '+item.stem : item.short;
+    if (label.textContent !== text) label.textContent = text;
+   }
+  });
+  sections.forEach((group, i) => {
+   const count = group.querySelectorAll('.nav-item:not([hidden])').length;
+   group.hidden = !count;
+   if (active) {
+    group.removeAttribute('name');
+    group.open = !!count;
+   } else {
+    if (before) group.open = !!before[i];
+    if (mobile) group.setAttribute('name','mobile-question-groups');
+   }
+   if (mobile) group.querySelector('small').textContent = count + ' 题';
+  });
+  status.hidden = !active;
+  status.textContent = matches ? '找到 ' + matches + ' 道题' : '没有匹配的题目，试试章节名或题号';
+  if (!active) {
+   before = null;
+   nav.querySelector('[aria-current="page"]').closest('details').open = true;
+  }
+  nav.scrollTop = 0;
+ }
+ function reset() {
+  if (!before && !search.value) return;
+  search.value = '';
+  filter();
+  nav.querySelector('[aria-current="page"]').scrollIntoView({block:'nearest', behavior:'instant'});
+ }
+ search.addEventListener('input', event => { if (!event.isComposing) filter(); });
+ search.addEventListener('compositionend', filter);
+ search.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape' && search.value) {
+   event.preventDefault();
+   reset();
+  } else if (event.key === 'Enter') {
+   event.preventDefault();
+   const first = nav.querySelector('.nav-item:not([hidden])');
+   if (first) {
+    first.closest('details').open = true;
+    first.click();
+   }
+  }
+ });
+ return { search, reset };
+}
+
 function buildNav(nav,choose){
  const mobile=nav.id==='picker-groups';
  let index=0;
@@ -63,7 +162,10 @@ function buildNav(nav,choose){
    code.textContent=question.navNumber??(question.id.includes('-')?question.id.split('-')[1].padStart(2,'0'):question.id);
    const label=document.createElement('span');
    label.className='nav-label';
-   label.textContent=question.title.replace(/^(第\s*\d+\s*题|简答\s*\d+|\d+\.\d+)\s*/, '')||question.kind;
+   const item=directory[target];
+   label.textContent=item.short;
+   button.title=item.short;
+   if(item.short!==item.title) button.dataset.label+='，'+item.short;
    const check=document.createElement('span');
    check.className='nav-check';
    check.setAttribute('aria-hidden','true');
@@ -74,18 +176,27 @@ function buildNav(nav,choose){
   section.append(heading,items);
   nav.append(section);
  }
+ return setupFinder(nav,mobile);
 }
+const lastQuestionKey=storeKey+'-last';
+$('course-switch').addEventListener('change',event=>location.assign(event.target.value));
+window.addEventListener('pageshow',()=>{ $('course-switch').value=$('course-switch').querySelector('[selected]').value; });
 function go(index){
  if(index<0||index>=all.length)return;
  const changed=index!==current;
  $('solution').classList.remove('answer-motion');
  setAnswerOpen(false);
  current=index;const q=all[current],g=groups[q.groupIndex];
- const breadcrumb=$('breadcrumb');
- if(breadcrumb) breadcrumb.innerHTML=`复习目录　/　${g.title}　/　<b>${g.topic}</b>`;
- $('question-title').textContent=q.title;
+ try {
+  localStorage.setItem(lastQuestionKey,q.id);
+  localStorage.setItem(storeKey+'-position',String(index+1));
+ } catch (_) {}
+ const heading=window.reviewHeadings?.[q.id];
+ const number=q.title.match(/^第\s*\d+\s*题/)?.[0];
+ $('question-title').textContent=heading && number ? number+'　'+heading : q.title;
  $('question-subtitle').textContent=`${g.title} · ${g.topic}`;
  $('question-kind').textContent=q.kind;
+ if(heading && number) $('question-kind').hidden=false;
  $('question-body').innerHTML=q.body??`<p>${q.description}</p>`;
  $('counter').textContent=`${String(current+1).padStart(2,'0')} / ${String(all.length).padStart(2,'0')}`;
  const hint=$('question-hint');
@@ -157,13 +268,16 @@ function go(index){
    btn.closest('details').open=true;
   }else btn.removeAttribute('aria-current');
  });
- writeProgress();window.scrollTo({top:0,behavior:'auto'});
- if(changed){
-  questionMotion?.cancel();
-  const reduced=reducedMotion.matches;
+ const entry=$('navigation').querySelector('[aria-current="page"]');
+ if(entry.hidden) sidebarFinder.reset();
+ if($('navigation').clientHeight) entry.scrollIntoView({block:'nearest',behavior:'instant'});
+ writeProgress();
+ window.scrollTo({top:0,behavior:'instant'});
+ questionMotion?.cancel();
+ if(changed && !reducedMotion.matches && $('question-content').animate){
   questionMotion=$('question-content').animate(
-   [{opacity:reduced ? .94 : .8,translate:reduced ? 'none' : '0 4px'},{opacity:1,translate:'none'}],
-   {duration:reduced?80:160,easing:'cubic-bezier(.23, 1, .32, 1)'}
+   [{opacity:.8,translate:'0 4px'},{opacity:1,translate:'none'}],
+   {duration:160,easing:'cubic-bezier(.23, 1, .32, 1)'}
   );
  }
 }
@@ -184,12 +298,23 @@ const imageDialog=$('image-dialog');
 const imageScroll=imageDialog?.querySelector('.image-scroll');
 const zoomButton=$('zoom-image');
 
-function setZoom(zoomed){
+let zoomMotion;
+function setZoom(zoomed,animate=false){
+ const image=$('large-image');
+ const before=animate && image.getBoundingClientRect();
  imageDialog.classList.toggle('is-zoomed',zoomed);
  zoomButton.setAttribute('aria-pressed',String(zoomed));
  zoomButton.textContent=zoomed?'适应屏幕':'放大细节';
  $('image-hint').hidden=!zoomed;
  imageScroll.scrollTo(0,0);
+ zoomMotion?.cancel();
+ if(before && before.width && !reducedMotion.matches && image.animate){
+  const after=image.getBoundingClientRect();
+  zoomMotion=image.animate([
+   {transform:'translate('+(before.left-after.left)+'px, '+(before.top-after.top)+'px) scale('+(before.width/after.width)+')'},
+   {transform:'none'}
+  ],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'});
+ }
 }
 
 function openImage(source){
@@ -200,7 +325,7 @@ function openImage(source){
 }
 
 $('enlarge')?.addEventListener('click',()=>openImage($('circuit')));
-zoomButton?.addEventListener('click',()=>setZoom(zoomButton.getAttribute('aria-pressed')==='false'));
+zoomButton?.addEventListener('click',event=>setZoom(zoomButton.getAttribute('aria-pressed')==='false',event.detail!==0));
 $('close-dialog')?.addEventListener('click',()=>imageDialog.close());
 const questionPicker=$('question-picker');
 $('question-picker-trigger').addEventListener('click',()=>{
@@ -215,9 +340,30 @@ $('close-question-picker').addEventListener('click',()=>questionPicker.close());
 questionPicker.addEventListener('click',event=>{
  if(event.target===questionPicker && event.clientY<questionPicker.getBoundingClientRect().top) questionPicker.close();
 });
-buildNav($('navigation'),go);
-buildNav($('picker-groups'),index=>{
+const sidebarFinder=buildNav($('navigation'),go);
+const pickerFinder=buildNav($('picker-groups'),index=>{
  questionPicker.close();
  if(index!==current) go(index);
 });
-go(0);
+questionPicker.addEventListener('close',pickerFinder.reset);
+document.addEventListener('keydown',event=>{
+ if(event.ctrlKey || event.metaKey || event.altKey || event.isComposing || imageDialog?.open ||
+    event.target.closest('input,textarea,select,[contenteditable]')) return;
+ if(event.key==='/'){
+  event.preventDefault();
+  if(!$('navigation').clientHeight && !questionPicker.open) $('question-picker-trigger').click();
+  const field=questionPicker.open?pickerFinder.search:sidebarFinder.search;
+  field.focus();
+  field.select();
+ }else if(!questionPicker.open && ['ArrowLeft','ArrowRight'].includes(event.key)){
+  if(event.target.closest('.math-lines, .table-wrap, [tabindex="0"]') || !window.getSelection().isCollapsed) return;
+  event.preventDefault();
+  go(current+(event.key==='ArrowLeft'?-1:1));
+ }
+});
+let resume=0;
+try {
+ const id=localStorage.getItem(lastQuestionKey);
+ resume=Math.max(0,all.findIndex(question=>question.id===id));
+} catch (_) {}
+go(resume);

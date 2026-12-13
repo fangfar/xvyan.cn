@@ -3,27 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="复变函数与积分变换学习通作业，共 67 道题及解答，提供 PDF 下载。">
+  <meta name="description" content="复变函数与积分变换学习通作业，共 67 道题及解答。">
   <meta name="color-scheme" content="light">
   <title>复变函数与积分变换 · 作业复习</title>
-  <meta name="theme-color" content="#F9F8F6" data-light="#F9F8F6" data-dark="#252629">
-  <script src="../assets/theme.js?v=20261207-picker"></script>
-  <link rel="stylesheet" href="../analog/style.css?v=20261207-picker">
-  <link rel="stylesheet" href="../circuit/style.css?v=20261207-picker">
+  <meta name="theme-color" content="#FAF6EF" data-light="#FAF6EF" data-dark="#201F1C">
+  <script src="../assets/theme.js?v=20261214-paper"></script>
+  <link rel="stylesheet" href="../assets/appearance.css?v=20261214-paper">
+  <link rel="stylesheet" href="../analog/style.css?v=20261214-paper">
+  <link rel="stylesheet" href="../circuit/style.css?v=20261214-paper">
   <script src="questions.js?v=20261128-steps" defer></script>
-  <script src="../analog/app.js?v=20261207-picker" defer></script>
+  <script src="headings.js?v=20261214-paper" defer></script>
+  <script src="../analog/app.js?v=20261214-paper" defer></script>
+  <script src="equations.js?v=20261214-paper" defer></script>
   <style>
     .solution .katex:has(> math[display="block"]) { display: block; overflow-x: auto; }
     .solution math[display="block"] { min-width: max-content; margin-block: .5em; }
     .question-body math, .option math, .step-copy math { max-width: 100%; }
+    .katex.math-wrap { position: relative; }
+    .katex.math-wrap > math {
+      position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden;
+      clip-path: inset(50%); pointer-events: none; user-select: none;
+    }
+    .math-lines > span {
+      display: inline-block; max-width: 100%; vertical-align: middle; padding-block: .18em;
+      overflow-x: auto; overscroll-behavior-inline: contain;
+    }
+    .math-lines > span + wbr + span { margin-inline-start: .12em; }
+    .math-lines math { display: block math; min-width: max-content; }
+    .math-lines mtd { padding-inline: .12em; }
+    .math-wrap:has(math[display="block"]) .math-lines { display: block; text-align: center; margin-block: .4em; }
     .question-body, .option > div, .step-copy, #result { overflow-x: auto; }
+    @media (max-width: 359px) {
+      .takeaway { padding-inline: 8px; }
+      .takeaway #result { font-size: 16px; }
+    }
   </style>
 </head>
 <body data-review-key="complex-math-mastered-v1">
   <a class="skip" href="#problem">跳到题目</a>
   <header class="topbar">
-    <div class="brand"><span class="brand-icon" aria-hidden="true">∮</span><div><strong>复变函数与积分变换</strong><small>学习通作业复习</small></div></div>
-    <div class="top-right"><span id="top-progress">已掌握 0 / 67</span><a href="homework-solutions.pdf?v=20261128-steps" download="复变函数与积分变换-学习通作业题目与解答.pdf">下载 PDF</a><span class="top-separator"></span><a href="../index.html">返回 Xv Yan</a></div>
+    <label class="brand"><span class="brand-icon" aria-hidden="true">∮</span>
+        <select id="course-switch" aria-label="切换科目">
+          <option value="../analog/index.html">模拟电子技术</option>
+          <option value="../circuit/index.html">电路分析基础</option>
+          <option value="../complex-math/index.html" selected>复变函数与积分变换</option>
+        </select>
+    </label>
+    <div class="top-right"><span id="top-progress">已掌握 0 / 67</span><span class="top-separator"></span><a href="../index.html#notes" class="to-notes" aria-label="返回学习笔记">← <span>学习</span>笔记</a>
+      <button class="theme-toggle" type="button" aria-label="切换为深色模式" aria-pressed="false" title="切换为深色模式">
+      <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
+      <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button></div>
   </header>
   <div class="layout">
     <aside class="sidebar" aria-label="作业目录">
@@ -34,7 +64,6 @@
     <main id="problem" tabindex="-1">
       <div class="reading">
         <div id="question-content">
-          <div class="breadcrumb" id="breadcrumb"></div>
           <div class="title-line"><div><h1 id="question-title"></h1><p id="question-subtitle"></p></div><span class="counter" id="counter"></span></div>
           <section class="paper" aria-labelledby="problem-title">
             <div class="section-label"><h2 id="problem-title">题目</h2><span id="question-kind" hidden></span></div>

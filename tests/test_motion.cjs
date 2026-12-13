@@ -31,7 +31,7 @@ function createPage({ sharedRow = false, hash = '' } = {}) {
   vm.runInNewContext(fs.readFileSync('assets/motion.js', 'utf8'), { document, window });
   const active = () => links.filter(link => link.attrs['aria-current'] === 'location').map(link => link.hash);
   const scrollTo = y => { window.scrollY = y; window.events.scroll(); window.frames.splice(0).forEach(callback => callback()); };
-  return { window, active, scrollTo, input, tools, count, empty, items };
+  return { window, document, active, scrollTo, input, tools, count, empty, items };
 }
 
 const page = createPage();
@@ -57,6 +57,19 @@ for (const hash of ['#works', '#home']) {
 }
 desktop.scrollTo(2050);
 assert.deepEqual(desktop.active(), ['#stars']);
+
+const tall = createPage({ hash: '#stars' });
+tall.window.innerHeight = 3150;
+tall.scrollTo(1850);
+assert.deepEqual(tall.active(), ['#stars'], 'Keep the clicked section when there is no room to scroll further');
+tall.window.location.hash = '#about';
+tall.scrollTo(1850);
+assert.deepEqual(tall.active(), ['#about']);
+tall.document.activeElement = { closest: () => true, getBoundingClientRect: () => ({ top: 180, bottom: 225 }) };
+tall.scrollTo(1850);
+assert.deepEqual(tall.active(), ['#stars'], 'Filtering the short list keeps the current section');
+tall.scrollTo(0);
+assert.deepEqual(tall.active(), ['#home'], 'Scrolling back to the top leaves the focused search section');
 
 assert.equal(page.tools.hidden, false);
 for (const [query, expected] of [['ANDROID', [false, true]], ['音乐', [true, false]], ['missing', [true, true]], ['  ', [false, false]]]) {

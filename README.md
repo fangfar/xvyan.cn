@@ -2,7 +2,7 @@
 
 个人网站，记录开发、分享作品，也写一点日常。
 
-网站地址：[xvyan.cn](https://xvyan.cn/)。首页集中展示作品、收藏与关于，导航通过原生锚点定位，并随当前阅读区域切换选中态。暖纸色文字排版；顶部导航持续悬浮，可切换深色并记住选择，收藏支持本地搜索。电脑采用双栏收藏，手机采用单栏，支持减少动态效果。原栏目地址会跳到首页对应区域。
+[xvyan.cn](https://xvyan.cn/) 汇集作品入口、学习笔记、GitHub 星标和个人简介。首页引导读者前往各自的产品站或项目仓库，构建时排除下载目录、安装包、校验文件和 PDF。导航跟随当前阅读区域，旧栏目地址会跳到对应位置。首页与复习页共用深浅色偏好，支持减少动态效果。从项目入口跳转至模板库或 Morrow 官网时，已选主题通过网址片段传递并在目标页移除，仅在当前标签页保留。
 
 ## 本地查看
 
@@ -18,10 +18,10 @@ py -m http.server 4173 --bind 127.0.0.1 --directory dist
 ## 更新内容
 
 - 首页、作品和关于区域：编辑 `home.html` 中对应文案。
-- 收藏：运行 `py sync_stars.py` 从 GitHub 更新 `content/stars.json`，再重新构建。中文简介在 `content/star-intros.json` 中单独维护，每条最多 64 字，不会被同步覆盖。新项目尚无中文简介时显示待整理提示。本地可选设置 `GITHUB_TOKEN` 避免匿名访问限额；获取失败时原快照不变。
-- 样式：`assets/style.css`；阅读型排版、电脑与手机分栏、浅色与深色主题。主题逻辑在 `assets/theme.js`，导航与收藏搜索在 `assets/motion.js`。
+- 收藏：运行 `py sync_stars.py` 从 GitHub 更新 `content/stars.json`，再重新构建。中文简介在 `content/star-intros.json` 中单独维护，每条最多 64 字，不会被同步覆盖。新项目优先使用原仓库的简介、主题或编程语言，分类由 `content/star-topics.json` 管理。按 `/` 搜索，支持多个关键词和分类组合。可设置 `GITHUB_TOKEN` 避免匿名访问限额，获取失败时原快照不变。
+- `assets/appearance.css` 和 `assets/theme.js` 管理共用主题。首页布局在 `assets/style.css`，导航、学习进度摘要和星标搜索在 `assets/motion.js`。
 - 修改后重新运行 `py build.py`。
-- 模拟电子技术作业复习：编辑 `analog/`，发布后从 `/analog/` 访问；题图和学习进度均在页面本地使用。
+- 模拟电子技术、电路分析基础和复变函数与积分变换分别从 `/analog/`、`/circuit/`、`/complex-math/` 访问。三门课共用 `analog/app.js`，目录按 `/` 搜索，输入 `#12` 可定位整门课的第 12 题。电路与复变的简短考点在各自的 `headings.js` 中，按题目 ID 关联。每门课的掌握记录和上次题号保存在当前浏览器。
 
 ## 检查
 
@@ -31,7 +31,7 @@ node tests/test_motion.cjs
 node tests/test_analog.cjs
 ```
 
-动效逻辑检查使用 Node.js 内置模块，不需要安装 npm 包。
+动效逻辑检查使用 Node.js 内置模块，不需要安装 npm 包。装有 Playwright 和 Chrome 时，还可运行 `python -B tests/browser_check.py` 检查不同窗口下的锚点、星标筛选、题目检索、进度恢复和主题切换。
 
 测试会重新构建，检查导航、片段定位、资源引用、标题与说明、元数据转义和页面内容无需 JavaScript 也能阅读，动效脚本只在首页本地加载。
 

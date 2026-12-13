@@ -3,13 +3,14 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../assets/theme.js'), 'utf8');
 for (const systemDark of [false, true]) for (const saved of [null, 'light', 'dark', 'invalid']) for (const blocked of [false, true]) {
-  let stored = saved, ready, click, changed;
+  let stored = saved, ready, click, changed, storage;
   const root = { dataset: {} }, attrs = {}, meta = {};
   const button = { setAttribute(k, v) { attrs[k] = v; }, addEventListener(_, fn) { click = fn; } };
   const system = { matches: systemDark, addEventListener(_, fn) { changed = fn; } };
+  const project = {};
   const context = {
-    document: { documentElement: root, querySelector(s) { return s === '.theme-toggle' ? button : meta; }, addEventListener(_, fn) { ready = fn; } },
-    window: { matchMedia() { return system; } },
+    document: { documentElement: root, querySelectorAll() { return [project]; }, querySelector(s) { return s === '.theme-toggle' ? button : meta; }, addEventListener(_, fn) { ready = fn; } },
+    window: { location: { hash: '' }, matchMedia() { return system; }, addEventListener(key, fn) { if (key === 'storage') storage = fn; } },
     localStorage: { getItem() { if (blocked) throw Error('blocked'); return stored; }, setItem(_, v) { if (blocked) throw Error('blocked'); stored = v; } },
   };
   vm.runInNewContext(source, context);
@@ -29,8 +30,14 @@ for (const systemDark of [false, true]) for (const saved of [null, 'light', 'dar
   assert.equal(button.title, attrs['aria-label']);
   if (!blocked) assert.equal(stored, root.dataset.theme);
   const chosen = root.dataset.theme;
+  assert.equal(project.hash, 'xv-theme=' + chosen);
   system.matches = !system.matches; changed();
   assert.equal(root.dataset.theme, chosen);
+  storage({ key: 'site-theme', newValue: prior });
+  assert.equal(root.dataset.theme, prior);
+  storage({ key: null, newValue: null });
+  assert.equal(project.hash, '');
+  assert.equal(root.dataset.theme, system.matches ? 'dark' : 'light');
 }
 console.log('Theme checks passed: system preference, saved choice, switching, accessibility and unavailable storage.');
 
@@ -39,14 +46,14 @@ console.log('Theme checks passed: system preference, saved choice, switching, ac
   let ready;
   vm.runInNewContext(source, {
     document: {
-      documentElement: root,
+      documentElement: root, querySelectorAll: () => [],
       addEventListener(_, callback) { ready = callback; },
       querySelector(selector) {
         if (selector === 'meta[name="color-scheme"]') return scheme;
         return selector === 'meta[name="theme-color"]' ? themeColor : null;
       },
     },
-    window: { matchMedia: () => ({ matches: true, addEventListener() {} }) },
+    window: { location: { hash: '' }, addEventListener() {}, matchMedia: () => ({ matches: true, addEventListener() {} }) },
     localStorage: { getItem: () => 'light' },
   });
   ready();

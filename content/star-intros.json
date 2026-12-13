@@ -65,5 +65,14 @@
   "bleachbit/bleachbit": "适用于 Windows 和 Linux 的系统清理工具，可清除缓存和临时文件。",
   "JimLiu/baoyu-skills": "宝玉分享的 AI 助手技能集，涵盖文章配图、封面和内容发布。",
   "zhongerxin/Cowart": "面向 Codex 的无限画布插件，可在画布上构思、标注和迭代图片。",
-  "ShiGuangSchedule/shiguangschedule": "面向高校的开源课表工具，支持教务导入、课表定制和桌面小组件。"
+  "ShiGuangSchedule/shiguangschedule": "面向高校的开源课表工具，支持教务导入、课表定制和桌面小组件。",
+  "freqtrade/freqtrade": "用 Python 编写、回测和模拟运行数字货币交易策略。",
+  "zsviczian/obsidian-excalidraw-plugin": "在 Obsidian 笔记中绘制手写草图、流程图和思维导图。",
+  "hindsightai/hindsight": "为 AI 助手保存长期记忆，在对话中检索并整理过往经验。",
+  "VoltAgent/awesome-design-md": "把不同品牌的配色、字体和界面规范整理成 DESIGN.md 文件。",
+  "bilalgursen/liquid-glass": "一组 React 玻璃控件，用 WebGL 模拟光线折射与弹性回动。",
+  "RVC-Project/Retrieval-based-Voice-Conversion-WebUI": "通过网页界面训练和使用 RVC 模型，转换录音中的人声音色。",
+  "w-okada/voice-changer": "实时转换麦克风输入的人声音色，支持多种变声模型。",
+  "tt-a1i/archify": "把想法、方案或代码结构整理为可交互的图解和单页说明。",
+  "Nutlope/hallmark": "帮助编程助手改进网页排版与视觉细节，减少千篇一律的设计。"
 }
