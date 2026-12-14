@@ -4,6 +4,8 @@
 
 [xvyan.cn](https://xvyan.cn/) 汇集作品入口、学习笔记、GitHub 星标和个人简介。首页引导读者前往各自的产品站或项目仓库，构建时排除下载目录、安装包、校验文件和 PDF。导航跟随当前阅读区域，旧栏目地址会跳到对应位置。首页与复习页共用深浅色偏好，支持减少动态效果。从项目入口跳转至模板库或 Morrow 官网时，已选主题通过网址片段传递并在目标页移除，仅在当前标签页保留。
 
+[绘图工作台](https://xvyan.cn/frameshelf/) 可在浏览器中选择、拖入和粘贴图片，按分类、收藏或最近浏览筛选，再选取参考图组合提示词。刷新页面会清除本次选图和描述。图片不上传，构建只发布 `frameshelf/` 下的三个前端文件。本机图库管理和生图服务仍由[本机版](https://github.com/fangfar/frameshelf)提供。
+
 ## 本地查看
 
 需要 Python 3.10 或更新版本，无需安装第三方包。
@@ -31,7 +33,7 @@ node tests/test_motion.cjs
 node tests/test_analog.cjs
 ```
 
-动效逻辑检查使用 Node.js 内置模块，不需要安装 npm 包。装有 Playwright 和 Chrome 时，还可运行 `python -B tests/browser_check.py` 检查不同窗口下的锚点、星标筛选、题目检索、进度恢复和主题切换。
+动效逻辑检查使用 Node.js 内置模块，不需要安装 npm 包。装有 Playwright 和 Chrome 时，还可运行 `python -B tests/browser_check.py` 检查不同窗口下的锚点、星标筛选、题目检索、进度恢复、主题切换与工作台的选图、组合、清空和无上传流程。
 
 测试会重新构建，检查导航、片段定位、资源引用、标题与说明、元数据转义和页面内容无需 JavaScript 也能阅读，动效脚本只在首页本地加载。
 

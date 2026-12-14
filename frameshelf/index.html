@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="用 FrameShelf 在浏览器里挑选绘图参考，整理人物、姿势、氛围和服饰，组合并复制提示词。图片留在你的设备。">
+  <meta name="theme-color" content="#FAF6EF">
+  <title>FrameShelf · 绘图工作台</title>
+  <script src="../assets/theme.js?v=paper-1"></script>
+  <link rel="stylesheet" href="../assets/appearance.css?v=paper-1">
+  <link rel="stylesheet" href="studio.css?v=1">
+  <script defer src="studio.js?v=1"></script>
+</head>
+<body>
+<header class="rail">
+  <a class="brand" href="../#works" aria-label="返回 Xv Yan 作品"><i aria-hidden="true"></i>绘图工作台</a>
+  <a class="home" href="../#works">← Xv Yan</a>
+  <button class="theme-toggle" type="button" aria-label="切换为深色模式" aria-pressed="false">
+    <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/></svg>
+    <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+  </button>
+  <button id="studio-open" class="accent" aria-haspopup="dialog">生图组合 <span id="picked-count">0</span></button>
+</header>
+<main>
+  <input type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp" id="files" hidden>
+  <input type="file" multiple webkitdirectory id="folder" hidden>
+  <section id="welcome">
+    <svg class="art" viewBox="0 0 380 208" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M52 181q118 12 269-2m-165 11 125-2M28 178l-11-1m332-19 15 2" opacity=".55"/>
+      <g transform="rotate(-13 115 103)"><rect x="58" y="34" width="118" height="144" rx="6" fill="var(--panel)"/>
+        <path d="M68 44h98v112H68z" stroke="none" fill="#dde3d7"/>
+        <g stroke="#495444"><path d="M108 155q5-58 22-96m-21 83q-21-8-29-38 23 14 29 38m7-35q-13-10-15-34 17 14 15 34m2-10q21-24 22-38-16 8-22 38M80 104l20 26m1-57 11 23"/></g>
+      </g>
+      <g transform="rotate(12 263 106)"><rect x="205" y="38" width="109" height="132" rx="5" fill="var(--panel)"/>
+        <path d="M215 49h89v102h-89z" fill="#e9d5bd" stroke="none"/>
+        <path d="M253 107q20-52 45-47-25 17-4 38-44-5-6 47m-24-77q8 20 0 39" stroke="#8c583f"/>
+      </g>
+      <g transform="rotate(-2 189 102)"><rect x="116" y="19" width="148" height="165" rx="6" fill="var(--panel)"/>
+        <path d="M127 31h126v130H127z" fill="#ebe3d6" stroke="none"/>
+        <circle cx="211" cy="77" r="22" fill="#d47752" stroke="none"/>
+        <path d="m127 120 33-23 15 8 28-18 20 15 15-12 15 9v62H127Z" fill="#f9f3e8" stroke="#514434"/>
+        <path d="m127 146 20-9q63-30 106-7v31H127Z" fill="#b3bfaa" stroke="none"/>
+        <path d="M127 145q70-37 126-16m-89 31q27-22 65-20m-102 10 59-23m-55 32 74-30m-31 32 25-13m14-21 37 10m-30-5 29 9m-96-18 11-9-4 10 10-8-1 11m41-20 16 6m-28-17-17 14M145 62q6-3 11 4 2-8 11-7m6-11q3-1 6 3 2-6 7-5" stroke="#554b3e" stroke-width="1.4"/>
+        <path d="M171 173h38" opacity=".45"/>
+      </g>
+      <path d="M42 43l-8-12m20 2-2-14m-20 37-11-4m306 14 13-11m-12 23 16 1" stroke="var(--accent)"/>
+    </svg>
+    <h1>把参考图放在一起</h1>
+    <p>选择图片或拖到这里，按人物、姿势、氛围和服饰整理，再组合提示词。</p>
+    <div class="actions">
+      <button class="primary" data-import="files">选择图片</button>
+      <button data-import="folder">选择文件夹</button>
+    </div>
+    <small>图片不会上传。刷新或关闭后需重新选择。</small>
+    <noscript>请启用 JavaScript 后使用工作台。</noscript>
+  </section>
+
+  <section id="library" hidden aria-labelledby="heading">
+    <div class="heading">
+      <h2 id="heading" tabindex="-1">全部素材</h2><span id="count" role="status"></span>
+      <div class="actions"><button data-import="folder">选文件夹</button><button class="primary" data-import="files">添加图片</button></div>
+    </div>
+    <nav id="tabs" aria-label="素材库分类"></nav>
+    <div class="filters">
+      <input id="search" type="search" placeholder="搜名称、目录或描述" aria-label="搜索素材" aria-keyshortcuts="/" autocomplete="off">
+      <select id="order" aria-label="排序">
+        <option value="default">导入顺序</option><option value="name">文件名称</option>
+        <option value="date">最近修改</option><option value="favorite">收藏优先</option>
+      </select>
+      <button id="density" aria-pressed="false">紧凑排列</button>
+      <button id="reset" hidden>清除筛选</button>
+    </div>
+    <div class="workspace">
+      <div>
+        <div id="cards"></div>
+        <p id="empty" hidden>暂时没有匹配的图片。</p>
+        <div id="pager" class="actions" hidden>
+          <button id="previous">← 上一页</button><span id="page"></span><button id="next">下一页 →</button>
+        </div>
+      </div>
+      <aside id="inspector" aria-label="素材详情"></aside>
+    </div>
+    <div class="bottom"><small>本次选图仅在当前页面有效，不会修改设备上的文件。</small><button id="clear" class="plain">清空本次选图</button></div>
+  </section>
+
+  <footer><a href="../#works">← 返回 Xv Yan</a><a href="https://github.com/fangfar/frameshelf" target="_blank" rel="noopener noreferrer">本机版与使用说明 ↗</a></footer>
+</main>
+<dialog id="detail" aria-label="查看素材">
+  <div class="dialog-head"><h2>素材详情</h2><button data-close autofocus>关闭</button></div>
+  <div id="detail-body"></div>
+</dialog>
+<dialog id="studio" aria-labelledby="studio-title">
+  <div class="dialog-head"><h2 id="studio-title">生图组合</h2><button data-close autofocus>继续选图</button></div>
+  <div class="studio-grid">
+    <section>
+      <div class="line"><h3>参考素材</h3><button id="clear-picks" class="plain">清空组合</button></div>
+      <div id="selected"></div>
+      <button data-import="files" class="add">＋ 添加参考图</button>
+    </section>
+    <section>
+      <h3>组合提示词</h3>
+      <div class="options">
+        <label>创作用途<select id="mode"><option>组合参考</option><option>只换服饰</option><option>只换脸</option></select></label>
+        <label>画幅<select id="ratio"><option>竖幅</option><option>方形</option><option>横幅</option></select></label>
+        <label>语言<select id="language"><option>中文</option><option>English</option></select></label>
+      </div>
+      <label>氛围描述<textarea id="mood" rows="2" placeholder="光线、色彩、机位与环境"></textarea></label>
+      <label>补充要求<textarea id="notes" rows="2" placeholder="如保留发型、竖幅近景"></textarea></label>
+      <label class="camera"><input type="checkbox" id="camera"> 真实相机摄影风格（Sony A7 IV · 50mm f/1.8）</label>
+      <label>组合提示词<textarea id="prompt" rows="6" readonly></textarea></label>
+      <button id="copy" class="primary">复制组合提示词</button>
+      <p id="feedback" role="status"></p>
+    </section>
+  </div>
+</dialog>
+<dialog id="confirm" aria-labelledby="clear-label">
+  <h2 id="clear-label">清空本次选图？</h2>
+  <p>当前页面的图片、收藏和组合记录将被移除，设备上的原文件会保留。</p>
+  <div class="actions"><button data-close autofocus>取消</button><button id="remove-all" class="primary">清空选图</button></div>
+</dialog>
+<p id="notice" role="status" hidden></p>
+</body>
+</html>

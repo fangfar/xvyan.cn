@@ -1,4 +1,5 @@
 """Optional browser checks. Run python -B build.py first, then this file."""
+from base64 import b64decode
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -107,6 +108,69 @@ def check_course(page, course, total, keyword):
     expect(page.locator(".study-links")).to_be_visible()
 
 
+def check_frameshelf(page):
+    page.locator('.project[href="/frameshelf/"]').click()
+    expect(page.locator("#welcome")).to_be_visible()
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    # Synthetic one-pixel PNG. Never load the operator's images or change their clipboard.
+    pixel = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+    def fixture(name):
+        return {"name": name + ".png", "mimeType": "image/png", "buffer": pixel}
+
+    photos = [fixture("人物"), fixture("姿势"), fixture("服饰")] + [fixture(f"风景-{i}") for i in range(35)]
+    page.locator("#files").set_input_files(photos)
+    expect(page.locator("#count")).to_have_text("38 项")
+    page.wait_for_function("document.querySelector('.thumb img').naturalWidth === 1")
+    page.locator("#next").click()
+    expect(page.locator(".thumb")).to_have_count(2)
+    page.locator("#previous").click()
+    page.locator("#density").click()
+    favorite = page.locator('#cards [data-action="favorite"]').first
+    favorite.focus()
+    favorite.press("Space")
+    expect(favorite).to_be_focused()
+    expect(favorite).to_have_attribute("aria-pressed", "true")
+    page.locator("#tabs").get_by_text("收藏", exact=True).click()
+    expect(page.locator(".thumb")).to_have_count(1)
+    page.locator(".thumb").click()
+    page.locator("#detail textarea").fill("侧光")
+    page.locator('#detail [data-action="pick"]').click()
+    page.keyboard.press("Escape")
+    expect(page.locator(".thumb")).to_be_focused()
+    page.locator("#tabs").get_by_text("最近浏览").click()
+    page.keyboard.press("/")
+    expect(page.locator("#search")).to_be_focused()
+    page.locator("#search").fill("侧光 人物")
+    expect(page.locator("#count")).to_have_text("1 项")
+    page.locator("#reset").click()
+    page.locator("#tabs").get_by_text("服饰", exact=True).click()
+    page.locator('#cards [data-action="pick"]').click()
+    page.locator("#studio-open").click()
+    expect(page.locator("#selected .ref")).to_have_count(2)
+    page.locator("#mode").select_option(label="只换服饰")
+    page.locator("#notes").fill("保留发型")
+    prompt = page.locator("#prompt").input_value()
+    assert all(text in prompt for text in ("只替换底图中的服饰", "侧光", "图 2 · 服饰", "保留发型"))
+    page.locator("#language").select_option(label="English")
+    assert "Only change the clothing" in page.locator("#prompt").input_value()
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => window.testCopy = text}})")
+    page.locator("#copy").click()
+    assert page.evaluate("window.testCopy") == page.locator("#prompt").input_value()
+    assert page.evaluate("document.querySelector('#studio').scrollWidth <= document.querySelector('#studio').clientWidth")
+    page.locator("#studio [data-close]").click()
+    page.locator("#clear").click()
+    page.locator("#confirm [data-close]").click()
+    expect(page.locator("#picked-count")).to_have_text("2")
+    page.locator("#clear").click()
+    page.locator("#remove-all").click()
+    expect(page.locator("#welcome")).to_be_visible()
+    expect(page.locator(".ref, .thumb, .preview")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not requests, requests
+
+
 def run(browser, base, width, height):
     with browser.new_context(viewport={"width": width, "height": height},
                              color_scheme="light", has_touch=width <= 768,
@@ -121,6 +185,7 @@ def run(browser, base, width, height):
         page.goto(base + "notes/")
         expect(page.locator(".site-nav [aria-current]")).to_have_attribute("href", "#notes")
         assert page.locator(".study-links small").evaluate_all("labels => labels.every(el => el.textContent.includes('已掌握 1'))")
+        check_frameshelf(page)
         assert not errors, errors
         print(f"{width} × {height} passed", flush=True)
 

@@ -100,7 +100,7 @@ def write(path, content):
 def build():
     stars = load_stars()
     OUT.mkdir(exist_ok=True)
-    for directory in ("articles", "analog", "circuit", "complex-math", "assets/downloads"):
+    for directory in ("articles", "analog", "circuit", "complex-math", "frameshelf", "assets/downloads"):
         target = OUT / directory
         if target.exists():
             shutil.rmtree(target)
@@ -108,6 +108,9 @@ def build():
     shutil.copytree(ROOT / "assets", OUT / "assets", dirs_exist_ok=True, ignore=exclude)
     for course in ("analog", "circuit", "complex-math"):
         shutil.copytree(ROOT / course, OUT / course, ignore=exclude)
+    # Publish only the browser app. User-selected reference files stay on their device.
+    for name in ("index.html", "studio.css", "studio.js"):
+        write(f"frameshelf/{name}", (ROOT / "frameshelf" / name).read_text(encoding="utf-8"))
     for old_image in ("avatar.webp", "editorial-desk.webp"):
         (OUT / "assets" / old_image).unlink(missing_ok=True)
     topics = json.loads((ROOT / "content/star-topics.json").read_text(encoding="utf-8"))

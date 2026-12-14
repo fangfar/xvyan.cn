@@ -64,7 +64,7 @@ class SiteTests(unittest.TestCase):
                         self.assertIn(unquote(url.fragment), target_doc.ids)
 
     def test_page_structure_and_no_external_runtime_dependencies(self):
-        self.assertEqual(len(self.pages), 9)
+        self.assertEqual(len(self.pages), 10)
         for path, doc in self.pages.items():
             with self.subTest(page=str(path)):
                 self.assertEqual(sum(tag == "h1" for tag, _ in doc.tags), 1)
@@ -73,6 +73,10 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(any(tag == "meta" and a.get("name") == "description" and a.get("content") for tag, a in doc.tags))
                 self.assertTrue(any(tag == "meta" and a.get("name") == "viewport" for tag, a in doc.tags))
                 scripts = [attrs for tag, attrs in doc.tags if tag == "script"]
+                if path == site.OUT / "frameshelf/index.html":
+                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["../assets/theme.js", "studio.js"])
+                    self.assertIn("defer", scripts[1])
+                    continue
                 if path == site.OUT / "analog/index.html":
                     self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["../assets/theme.js", "questions.js", "stage.js", "app.js"])
                     self.assertTrue(all("defer" in s for s in scripts[1:]))
@@ -131,6 +135,17 @@ class SiteTests(unittest.TestCase):
         self.assertFalse((site.OUT / "assets/editorial-desk.webp").exists())
         for pattern in ("*.apk", "*.sha256", "*.pdf", "*.zip"):
             self.assertFalse(list(site.OUT.rglob(pattern)))
+
+    def test_frameshelf_keeps_user_media_out_of_build(self):
+        self.assertIn("/frameshelf/", self.pages[site.OUT / "index.html"].links)
+        studio = site.OUT / "frameshelf"
+        self.assertCountEqual([p.name for p in studio.iterdir()], ["index.html", "studio.css", "studio.js"])
+        doc = self.pages[studio / "index.html"]
+        policy, = [attrs["content"] for tag, attrs in doc.tags if tag == "meta"
+                   and attrs.get("http-equiv") == "Content-Security-Policy"]
+        for rule in ("connect-src 'none'", "form-action 'none'", "img-src 'self' blob:", "default-src 'none'"):
+            self.assertIn(rule, policy.split("; "))
+        self.assertTrue({"files", "folder", "tabs", "studio", "prompt", "copy", "clear"} <= doc.ids)
 
     def test_stars_are_classified_and_summarized(self):
         topics = json.loads((ROOT / "content/star-topics.json").read_text(encoding="utf-8"))
