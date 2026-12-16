@@ -32,7 +32,7 @@ class Document(HTMLParser):
             if attrs["id"] in self.ids:
                 raise AssertionError(f"Duplicate id: {attrs['id']}")
             self.ids.add(attrs["id"])
-        if tag in ("a", "link", "img", "script"):
+        if tag in ("a", "link", "img") or (tag == "script" and "src" in attrs):
             self.links.append(attrs.get("href", attrs.get("src", "")))
 
 
@@ -73,8 +73,13 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(any(tag == "meta" and a.get("name") == "description" and a.get("content") for tag, a in doc.tags))
                 self.assertTrue(any(tag == "meta" and a.get("name") == "viewport" for tag, a in doc.tags))
                 scripts = [attrs for tag, attrs in doc.tags if tag == "script"]
+                if path in (site.OUT / "index.html", site.OUT / "frameshelf/index.html"):
+                    self.assertNotIn("src", scripts[0])
+                    self.assertIn((ROOT / "assets/theme.js").read_text(encoding="utf-8"), path.read_text(encoding="utf-8"))
+                    self.assertFalse(any(a.get("rel") == "stylesheet" for _, a in doc.tags))
                 if path == site.OUT / "frameshelf/index.html":
-                    self.assertEqual([urlsplit(s["src"]).path for s in scripts], ["../assets/theme.js", "studio.js"])
+                    self.assertEqual(len(scripts), 2)
+                    self.assertEqual(urlsplit(scripts[1]["src"]).path, "studio.js")
                     self.assertIn("defer", scripts[1])
                     continue
                 if path == site.OUT / "analog/index.html":
@@ -90,12 +95,12 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual([urlsplit(s["src"]).path for s in scripts], expected)
                     self.assertTrue(all("defer" in s for s in scripts[1:]))
                     continue
-                self.assertTrue(scripts[0]["src"].split("?")[0].endswith("assets/theme.js"))
                 if path == site.OUT / "index.html":
                     self.assertEqual(len(scripts), 2)
                     self.assertTrue(scripts[1]["src"].startswith("assets/motion.js?v="))
                     self.assertIn("defer", scripts[1])
                 else:
+                    self.assertTrue(scripts[0]["src"].split("?")[0].endswith("assets/theme.js"))
                     self.assertEqual(len(scripts), 1)
                 for tag, attrs in doc.tags:
                     if tag == "img":

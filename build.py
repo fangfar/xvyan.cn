@@ -1,4 +1,5 @@
 """Build the local preview using only Python's standard library."""
+import base64
 import hashlib
 import json
 import re
@@ -55,8 +56,10 @@ def layout(title, description, active, body, prefix=""):
     style_version = hashlib.sha256((ROOT / "assets/style.css").read_bytes()).hexdigest()[:12]
     script = ""
     if not prefix and not active:
+        script = ('<link rel="preconnect" href="https://morrow.xvyan.cn">\n  '
+                  '<link rel="preconnect" href="https://design.xvyan.cn">\n  ')
         motion_version = hashlib.sha256((ROOT / "assets/motion.js").read_bytes()).hexdigest()[:12]
-        script = f'<script src="assets/motion.js?v={motion_version}" defer></script>'
+        script += f'<script src="assets/motion.js?v={motion_version}" defer></script>'
     nav = "".join(f'<a href="{prefix}#{key}"' + (' aria-current="location"' if key == active else '') + f'>{label}</a>' for key, label in NAV)
     theme_version = hashlib.sha256((ROOT / "assets/theme.js").read_bytes()).hexdigest()[:12]
     return f'''<!doctype html>
@@ -97,6 +100,29 @@ def write(path, content):
     target.write_text(content, encoding="utf-8")
 
 
+def inline_entry(page, folder):
+    """Embed local render blockers, retaining FrameShelf's strict CSP."""
+    def embed(match):
+        name = match.group(1) or match.group(2)
+        tag = "script" if match.group(1) else "style"
+        source = (folder / name).read_text(encoding="utf-8")
+        if f"</{tag}" in source.lower():
+            raise ValueError(f"Cannot inline {name}")
+        digest = base64.b64encode(hashlib.sha256(source.encode()).digest()).decode()
+        hashes[tag].append(f"'sha256-{digest}'")
+        return f"<{tag}>{source}</{tag}>"
+
+    hashes = {"script": [], "style": []}
+    head, body = page.split("</head>", 1)
+    blockers = (r'<script src="((?:\.\./)?assets/theme\.js)\?[^"]*"></script>|'
+                r'<link rel="stylesheet" href="((?:\.\./)?assets/(?:style|appearance)\.css|studio\.css)\?[^"]*">')
+    head = re.sub(blockers, embed, head)
+    for tag, values in hashes.items():
+        rule = f"{tag}-src 'self'"
+        head = head.replace(rule, " ".join([rule, *values]))
+    return head + "</head>" + body
+
+
 def build():
     stars = load_stars()
     OUT.mkdir(exist_ok=True)
@@ -110,7 +136,10 @@ def build():
         shutil.copytree(ROOT / course, OUT / course, ignore=exclude)
     # Publish only the browser app. User-selected reference files stay on their device.
     for name in ("index.html", "studio.css", "studio.js"):
-        write(f"frameshelf/{name}", (ROOT / "frameshelf" / name).read_text(encoding="utf-8"))
+        content = (ROOT / "frameshelf" / name).read_text(encoding="utf-8")
+        if name == "index.html":
+            content = inline_entry(content, ROOT / "frameshelf")
+        write(f"frameshelf/{name}", content)
     for old_image in ("avatar.webp", "editorial-desk.webp"):
         (OUT / "assets" / old_image).unlink(missing_ok=True)
     topics = json.loads((ROOT / "content/star-topics.json").read_text(encoding="utf-8"))
@@ -128,7 +157,7 @@ def build():
     repositories = "".join(items)
     home = (ROOT / "home.html").read_text(encoding="utf-8")
     home = home.replace("__REPOSITORIES__", repositories).replace("__COUNT__", str(len(stars['repositories']))).replace("__UPDATED__", escape(stars['updated'], quote=True))
-    write("index.html", layout("首页", "Xv Yan 的个人网站，分享作品与收藏。", "", home))
+    write("index.html", inline_entry(layout("首页", "Xv Yan 的个人网站，分享作品与收藏。", "", home), ROOT))
     for key, label in NAV[1:]:
         target = f"../#{key}"
         body = f'<section class="page-intro"><h1>{label}</h1><p><a class="text-link" href="{target}">前往首页的{label}区域</a></p></section>'
